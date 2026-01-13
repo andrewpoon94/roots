@@ -1,4 +1,265 @@
-<div class="container mx-auto px-4 py-8">
-	<h1 class="text-3xl font-bold text-gray-900">Roots</h1>
-	<p class="mt-4 text-gray-600">Relationship management app</p>
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { supabase } from '$lib/supabase';
+	import type { Contact, Category, Interaction, Operation, ConversationMessage, AgenticResponse } from '$lib/types';
+	import MagicInput from '$lib/components/MagicInput.svelte';
+	import ConversationCard from '$lib/components/ConversationCard.svelte';
+	import NurtureList from '$lib/components/NurtureList.svelte';
+	import UpcomingList from '$lib/components/UpcomingList.svelte';
+
+	interface ContactWithHealth extends Contact {
+		lastInteraction: Interaction | null;
+		daysOverdue: number;
+		category: Category | null;
+	}
+
+	let contacts = $state<ContactWithHealth[]>([]);
+	let categories = $state<Category[]>([]);
+	let upcomingMeetups = $state<(Interaction & { contacts?: Contact[] })[]>([]);
+	let isLoading = $state(true);
+	let successMessage = $state<string | null>(null);
+
+	// Conversation state for agentic flow
+	let conversationMessages = $state<ConversationMessage[]>([]);
+	let pendingOperations = $state<Operation[]>([]);
+	let currentSummary = $state<string>('');
+	let needsClarification = $state(false);
+	let isProcessing = $state(false);
+	let showConversation = $state(false);
+
+	onMount(() => {
+		loadData();
+	});
+
+	async function loadData() {
+		isLoading = true;
+		await Promise.all([loadContacts(), loadCategories(), loadUpcomingMeetups()]);
+		isLoading = false;
+	}
+
+	async function loadContacts() {
+		const { data: contactsData } = await supabase
+			.from('contacts')
+			.select('*, category:categories(*)')
+			.order('name');
+
+		if (contactsData) {
+			const contactsWithHealth: ContactWithHealth[] = await Promise.all(
+				contactsData.map(async (contact) => {
+					const { data: junctionData } = await supabase
+						.from('interaction_contacts')
+						.select('interaction:interactions(*)')
+						.eq('contact_id', contact.id);
+
+					const pastInteractions = junctionData
+						?.map((j) => j.interaction as Interaction)
+						.filter((i) => i?.occurred_at)
+						.sort((a, b) => new Date(b.occurred_at!).getTime() - new Date(a.occurred_at!).getTime());
+
+					const lastInteraction = pastInteractions?.[0] || null;
+					const cadenceDays = contact.category?.cadence_days || 30;
+
+					let daysSinceContact = 999;
+					if (lastInteraction?.occurred_at) {
+						const lastDate = new Date(lastInteraction.occurred_at);
+						const now = new Date();
+						daysSinceContact = Math.floor(
+							(now.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24)
+						);
+					}
+
+					return {
+						...contact,
+						lastInteraction,
+						daysOverdue: daysSinceContact - cadenceDays
+					};
+				})
+			);
+
+			contacts = contactsWithHealth.sort((a, b) => b.daysOverdue - a.daysOverdue);
+		}
+	}
+
+	async function loadCategories() {
+		const { data } = await supabase.from('categories').select('*').order('name');
+		if (data) categories = data;
+	}
+
+	async function loadUpcomingMeetups() {
+		console.log('Loading upcoming meetups...');
+		const { data, error } = await supabase
+			.from('interactions')
+			.select('*, interaction_contacts(contact:contacts(*))')
+			.not('scheduled_for', 'is', null)
+			.gte('scheduled_for', new Date().toISOString())
+			.order('scheduled_for', { ascending: true })
+			.limit(5);
+
+		console.log('Upcoming meetups from DB:', data);
+		if (error) console.error('Error loading meetups:', error);
+
+		if (data) {
+			upcomingMeetups = data.map((interaction) => ({
+				...interaction,
+				contacts: (interaction.interaction_contacts as { contact: Contact }[])?.map(
+					(ic) => ic.contact
+				)
+			})) as (Interaction & { contacts?: Contact[] })[];
+		}
+	}
+
+	async function handleParsed(response: AgenticResponse) {
+		// Store the response in conversation state
+		pendingOperations = response.operations;
+		currentSummary = response.summary;
+		needsClarification = response.needs_clarification || false;
+		showConversation = true;
+	}
+
+	async function handleFollowUp(message: string) {
+		isProcessing = true;
+
+		// Add the previous assistant response and user follow-up to conversation
+		const updatedMessages: ConversationMessage[] = [
+			...conversationMessages,
+			{ role: 'assistant', content: currentSummary, operations: pendingOperations },
+			{ role: 'user', content: message }
+		];
+		conversationMessages = updatedMessages;
+
+		try {
+			const response = await fetch('/api/parse', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					input: message,
+					conversation: updatedMessages
+				})
+			});
+
+			if (!response.ok) {
+				throw new Error('Failed to process follow-up');
+			}
+
+			const data: AgenticResponse = await response.json();
+			pendingOperations = data.operations;
+			currentSummary = data.summary;
+			needsClarification = data.needs_clarification || false;
+		} catch (err) {
+			console.error('Error processing follow-up:', err);
+			currentSummary = 'Sorry, something went wrong. Please try again.';
+		} finally {
+			isProcessing = false;
+		}
+	}
+
+	async function handleConfirm() {
+		if (pendingOperations.length === 0) return;
+
+		isProcessing = true;
+		console.log('=== CONFIRMING OPERATIONS ===');
+		console.log('Pending operations:', JSON.stringify(pendingOperations, null, 2));
+
+		try {
+			const response = await fetch('/api/parse', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					mode: 'execute',
+					operations: pendingOperations
+				})
+			});
+			console.log('Response status:', response.status);
+
+			if (!response.ok) {
+				throw new Error('Failed to execute operations');
+			}
+
+			const result = await response.json();
+			console.log('Execute result:', JSON.stringify(result, null, 2));
+
+			if (result.success) {
+				successMessage = currentSummary;
+				resetConversation();
+				console.log('Reloading data...');
+				await loadData();
+				console.log('Data reloaded. Upcoming meetups:', upcomingMeetups);
+
+				setTimeout(() => {
+					successMessage = null;
+				}, 3000);
+			} else {
+				const failedOps = result.operations.filter((op: { status: string }) => op.status === 'failed');
+				currentSummary = `Some operations failed: ${failedOps.map((op: { error: string }) => op.error).join(', ')}`;
+			}
+		} catch (err) {
+			console.error('Error executing operations:', err);
+			currentSummary = 'Sorry, something went wrong while saving. Please try again.';
+		} finally {
+			isProcessing = false;
+		}
+	}
+
+	function handleCancel() {
+		resetConversation();
+	}
+
+	function resetConversation() {
+		conversationMessages = [];
+		pendingOperations = [];
+		currentSummary = '';
+		needsClarification = false;
+		showConversation = false;
+	}
+
+	$effect(() => {
+		if (successMessage) {
+			const timer = setTimeout(() => {
+				successMessage = null;
+			}, 3000);
+			return () => clearTimeout(timer);
+		}
+	});
+</script>
+
+<div class="container mx-auto px-4 py-6 max-w-2xl">
+	<!-- Magic Input -->
+	<div class="mb-6">
+		<MagicInput onParsed={handleParsed} disabled={showConversation} />
+	</div>
+
+	<!-- Success Message -->
+	{#if successMessage}
+		<div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+			{successMessage}
+		</div>
+	{/if}
+
+	<!-- Conversation Card -->
+	{#if showConversation}
+		<div class="mb-6">
+			<ConversationCard
+				messages={conversationMessages}
+				{pendingOperations}
+				summary={currentSummary}
+				{needsClarification}
+				isLoading={isProcessing}
+				onConfirm={handleConfirm}
+				onCancel={handleCancel}
+				onFollowUp={handleFollowUp}
+			/>
+		</div>
+	{/if}
+
+	{#if isLoading}
+		<div class="text-center py-8 text-gray-500">Loading...</div>
+	{:else}
+		<!-- Nurture Soon -->
+		<div class="mb-8">
+			<NurtureList {contacts} maxItems={5} showViewAll={true} />
+		</div>
+
+		<!-- Coming Up -->
+		<UpcomingList meetups={upcomingMeetups} showViewAll={true} />
+	{/if}
 </div>

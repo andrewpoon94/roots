@@ -6,7 +6,7 @@
 	let error = $state<string | null>(null);
 
 	interface Props {
-		onParsed: (response: AgenticResponse) => void;
+		onParsed: (response: AgenticResponse, originalInput: string) => void;
 		placeholder?: string;
 		prefill?: string;
 		disabled?: boolean;
@@ -30,7 +30,10 @@
 			const response = await fetch('/api/parse', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ input: input.trim() })
+				body: JSON.stringify({
+					input: input.trim(),
+					timezoneOffset: new Date().getTimezoneOffset()
+				})
 			});
 
 			const data = await response.json();
@@ -41,7 +44,8 @@
 
 			// New agentic format returns operations and summary directly
 			if (data.operations !== undefined && data.summary !== undefined) {
-				onParsed(data as AgenticResponse);
+				const originalInput = input.trim();
+				onParsed(data as AgenticResponse, originalInput);
 				input = '';
 			} else if (data.error) {
 				throw new Error(data.error);

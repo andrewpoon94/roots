@@ -8,7 +8,7 @@
 	<nav class="hidden sm:block bg-white shadow-sm">
 		<div class="container mx-auto px-4">
 			<div class="flex items-center justify-between h-16">
-				<a href="/" class="text-xl font-bold text-green-600">Roots</a>
+				<a href="/" class="text-2xl font-bold text-green-600">Roots</a>
 				<div class="flex space-x-6">
 					<a
 						href="/"

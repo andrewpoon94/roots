@@ -53,13 +53,23 @@ create table categories (
 ```sql
 create table interactions (
   id uuid primary key default gen_random_uuid(),
-  contact_id uuid references contacts(id) on delete cascade,
   type text not null check (type in ('text', 'call', 'hangout', 'meetup')),
   occurred_at timestamp with time zone,
   scheduled_for timestamp with time zone,
   location text,
   notes text,
   created_at timestamp with time zone default now()
+);
+```
+
+### `interaction_contacts` (Junction Table)
+```sql
+create table interaction_contacts (
+  id uuid primary key default gen_random_uuid(),
+  interaction_id uuid references interactions(id) on delete cascade,
+  contact_id uuid references contacts(id) on delete cascade,
+  created_at timestamp with time zone default now(),
+  unique(interaction_id, contact_id)
 );
 ```
 
@@ -337,11 +347,13 @@ Upcoming:
 
 **Query:**
 ```sql
-select i.*, c.name as contact_name 
+select i.*, array_agg(c.name) as contact_names
 from interactions i
-join contacts c on i.contact_id = c.id
-where i.scheduled_for is not null 
+join interaction_contacts ic on i.id = ic.interaction_id
+join contacts c on ic.contact_id = c.id
+where i.scheduled_for is not null
   and i.scheduled_for >= now()
+group by i.id
 order by i.scheduled_for asc
 ```
 
@@ -528,7 +540,6 @@ create table contacts (
 -- Interactions table
 create table interactions (
   id uuid primary key default uuid_generate_v4(),
-  contact_id uuid references contacts(id) on delete cascade,
   type text not null check (type in ('text', 'call', 'hangout', 'meetup')),
   occurred_at timestamp with time zone,
   scheduled_for timestamp with time zone,
@@ -537,10 +548,20 @@ create table interactions (
   created_at timestamp with time zone default now()
 );
 
+-- Junction table for many-to-many relationship between interactions and contacts
+create table interaction_contacts (
+  id uuid primary key default uuid_generate_v4(),
+  interaction_id uuid references interactions(id) on delete cascade,
+  contact_id uuid references contacts(id) on delete cascade,
+  created_at timestamp with time zone default now(),
+  unique(interaction_id, contact_id)
+);
+
 -- Indexes for common queries
 create index idx_contacts_user_id on contacts(user_id);
 create index idx_contacts_category_id on contacts(category_id);
-create index idx_interactions_contact_id on interactions(contact_id);
+create index idx_interaction_contacts_interaction_id on interaction_contacts(interaction_id);
+create index idx_interaction_contacts_contact_id on interaction_contacts(contact_id);
 create index idx_interactions_scheduled_for on interactions(scheduled_for);
 
 -- Row Level Security (RLS)
@@ -560,15 +581,26 @@ create policy "Users can update own contacts" on contacts for update using (auth
 create policy "Users can delete own contacts" on contacts for delete using (auth.uid() = user_id);
 
 create policy "Users can view own interactions" on interactions for select using (
-  contact_id in (select id from contacts where user_id = auth.uid())
+  id in (select interaction_id from interaction_contacts where contact_id in (select id from contacts where user_id = auth.uid()))
 );
-create policy "Users can insert own interactions" on interactions for insert with check (
-  contact_id in (select id from contacts where user_id = auth.uid())
-);
+create policy "Users can insert own interactions" on interactions for insert with check (true);
 create policy "Users can update own interactions" on interactions for update using (
-  contact_id in (select id from contacts where user_id = auth.uid())
+  id in (select interaction_id from interaction_contacts where contact_id in (select id from contacts where user_id = auth.uid()))
 );
 create policy "Users can delete own interactions" on interactions for delete using (
+  id in (select interaction_id from interaction_contacts where contact_id in (select id from contacts where user_id = auth.uid()))
+);
+
+-- Junction table policies
+alter table interaction_contacts enable row level security;
+
+create policy "Users can view own interaction_contacts" on interaction_contacts for select using (
+  contact_id in (select id from contacts where user_id = auth.uid())
+);
+create policy "Users can insert own interaction_contacts" on interaction_contacts for insert with check (
+  contact_id in (select id from contacts where user_id = auth.uid())
+);
+create policy "Users can delete own interaction_contacts" on interaction_contacts for delete using (
   contact_id in (select id from contacts where user_id = auth.uid())
 );
 

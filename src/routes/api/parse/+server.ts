@@ -19,6 +19,18 @@ const anthropic = new Anthropic({
 const supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+// Helper to create local ISO string (without Z suffix) for consistent date comparisons
+function toLocalISOString(date: Date): string {
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	const hours = String(date.getHours()).padStart(2, '0');
+	const minutes = String(date.getMinutes()).padStart(2, '0');
+	const seconds = String(date.getSeconds()).padStart(2, '0');
+	return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+}
+
 async function getInteractionContext(): Promise<string> {
 	const now = new Date();
 	const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
@@ -39,7 +51,7 @@ async function getInteractionContext(): Promise<string> {
 		`
 		)
 		.not('occurred_at', 'is', null)
-		.gte('occurred_at', twoWeeksAgo.toISOString())
+		.gte('occurred_at', toLocalISOString(twoWeeksAgo))
 		.order('occurred_at', { ascending: false })
 		.limit(20);
 
@@ -57,8 +69,8 @@ async function getInteractionContext(): Promise<string> {
 		`
 		)
 		.not('scheduled_for', 'is', null)
-		.gte('scheduled_for', now.toISOString())
-		.lte('scheduled_for', twoWeeksAhead.toISOString())
+		.gte('scheduled_for', toLocalISOString(now))
+		.lte('scheduled_for', toLocalISOString(twoWeeksAhead))
 		.order('scheduled_for', { ascending: true })
 		.limit(20);
 
@@ -120,7 +132,9 @@ ${todayStr} (${dayName})
 
 ### User's Timezone
 ${tzString}
-IMPORTANT: When the user says a time like "7pm", they mean 7pm in THEIR timezone (${tzString}). Convert to UTC for the timestamp. For example, if user is in UTC-5 and says "7pm", that's 7pm + 5 hours = midnight UTC, so use "T00:00:00Z" (next day).
+IMPORTANT: Store all times in LOCAL time format (the user's timezone). Do NOT convert to UTC.
+When the user says "7pm", store it as "T19:00:00" (no Z suffix). Do NOT add the Z suffix.
+Example: "lunch at noon tomorrow" for 2024-01-14 -> "2024-01-14T12:00:00" (NOT "2024-01-14T17:00:00Z")
 
 ### Existing Contacts
 ${contactList}
@@ -155,12 +169,18 @@ Creates a new interaction with one or more contacts.
 {
   "type": "create_interaction",
   "contact_ids": ["uuid1", "uuid2"],
-  "interaction_type": "text" | "call" | "hangout" | "meetup",
+  "interaction_type": "text" | "call" | "meal" | "drinks" | "activity",
   "occurred_at": "ISO timestamp" | null,
   "scheduled_for": "ISO timestamp" | null,
   "location": "optional location",
   "notes": "optional notes"
 }
+Interaction types:
+- "text": Text message or chat
+- "call": Phone or video call
+- "meal": Eating together (breakfast, lunch, dinner, coffee, etc.)
+- "drinks": Getting drinks together (beer, wine, cocktails, etc.)
+- "activity": Doing an activity together (sports, hiking, games, etc.)
 - Use occurred_at for past events, scheduled_for for future events
 - For contact_ids, use the UUID from the contacts list
 - For NEW contacts being created in the same request, use "$new_contact_0", "$new_contact_1", etc.
@@ -189,9 +209,25 @@ Updates a contact's information.
   }
 }
 
+### delete_contact
+Deletes a contact and all associated data.
+{
+  "type": "delete_contact",
+  "contact_id": "uuid"
+}
+- Only use when user explicitly requests deletion
+
+### delete_interaction
+Deletes an interaction.
+{
+  "type": "delete_interaction",
+  "interaction_id": "uuid"
+}
+- Only use when user explicitly requests deletion or cancellation
+
 ## RULES
 
-1. NEVER delete data - only create or update
+1. Only delete data when user explicitly requests it (e.g., "delete", "remove", "cancel")
 2. **CRITICAL: ALWAYS check existing contacts first!** Before creating a new contact, search the contacts list above. Use fuzzy matching - "Rush" matches "Rush Parekh", "Sarah" matches "Sarah Chen". Only use create_contact if the person is truly NOT in the contacts list.
 3. Parse relative dates: "Wednesday" = next Wednesday, "tomorrow", "yesterday", etc.
 4. For genuinely new contacts in an interaction, create_contact FIRST, then use placeholder in create_interaction/update_interaction
@@ -208,8 +244,8 @@ Output:
     {
       "type": "create_interaction",
       "contact_ids": ["sarah-uuid-here"],
-      "interaction_type": "hangout",
-      "occurred_at": "2024-01-13T10:00:00Z",
+      "interaction_type": "meal",
+      "occurred_at": "2024-01-13T10:00:00",
       "location": "Blue Bottle"
     }
   ],
@@ -255,8 +291,8 @@ Output:
     {
       "type": "create_interaction",
       "contact_ids": ["mike-uuid"],
-      "interaction_type": "meetup",
-      "scheduled_for": "2024-01-16T12:00:00Z"
+      "interaction_type": "meal",
+      "scheduled_for": "2024-01-16T12:00:00"
     }
   ],
   "summary": "Scheduled lunch with Mike for Tuesday at noon."
@@ -419,6 +455,36 @@ async function executeOperations(operations: Operation[]): Promise<ExecutedOpera
 					results.push({ ...op, status: 'success' });
 					break;
 				}
+
+				case 'delete_contact': {
+					console.log('Executing delete_contact:', op.contact_id);
+					const { error } = await supabase
+						.from('contacts')
+						.delete()
+						.eq('id', op.contact_id);
+
+					if (error) {
+						console.error('Delete contact error:', error);
+						throw error;
+					}
+					results.push({ ...op, status: 'success' });
+					break;
+				}
+
+				case 'delete_interaction': {
+					console.log('Executing delete_interaction:', op.interaction_id);
+					const { error } = await supabase
+						.from('interactions')
+						.delete()
+						.eq('id', op.interaction_id);
+
+					if (error) {
+						console.error('Delete interaction error:', error);
+						throw error;
+					}
+					results.push({ ...op, status: 'success' });
+					break;
+				}
 			}
 		} catch (error) {
 			results.push({
@@ -481,7 +547,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		const todayStr = today.toISOString().split('T')[0];
 		const dayName = today.toLocaleDateString('en-US', { weekday: 'long' });
 
-		const systemPrompt = buildSystemPrompt(contactList, interactionContext, todayStr, dayName);
+		// Get timezone offset from request body, default to 0 (UTC) if not provided
+		const timezoneOffset = body.timezoneOffset ?? 0;
+		const systemPrompt = buildSystemPrompt(contactList, interactionContext, todayStr, dayName, timezoneOffset);
 		const messages = buildConversationMessages(conversation, input);
 
 		const message = await anthropic.messages.create({

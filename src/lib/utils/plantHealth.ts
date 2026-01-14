@@ -1,4 +1,5 @@
 import type { PlantHealth } from '$lib/types';
+import { parseLocalDate } from './dateUtils';
 
 /**
  * Calculate the health state of a contact based on days since last interaction
@@ -90,7 +91,13 @@ export function getStatusText(
 export function daysSince(date: string | Date | null): number | null {
 	if (!date) return null;
 
-	const then = new Date(date);
+	let then: Date;
+	if (typeof date === 'string') {
+		then = parseLocalDate(date);
+	} else {
+		then = new Date(date);
+	}
+
 	const now = new Date();
 
 	// Reset time parts to compare just dates

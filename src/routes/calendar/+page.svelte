@@ -4,18 +4,20 @@
 	import type { Contact, Interaction } from '$lib/types';
 	import CalendarView from '$lib/components/CalendarView.svelte';
 	import UpcomingList from '$lib/components/UpcomingList.svelte';
+	import { parseLocalDate } from '$lib/utils/dateUtils';
 
 	let contacts = $state<Contact[]>([]);
-	let meetups = $state<(Interaction & { contacts?: Contact[] })[]>([]);
-	let upcomingMeetups = $state<(Interaction & { contacts?: Contact[] })[]>([]);
+	let scheduledInteractions = $state<(Interaction & { contacts?: Contact[] })[]>([]);
+	let upcomingInteractions = $state<(Interaction & { contacts?: Contact[] })[]>([]);
 	let isLoading = $state(true);
 
 	// Derived stats for "This Month" section
 	let thisMonth = $derived(new Date().getMonth());
 	let thisYear = $derived(new Date().getFullYear());
-	let monthMeetups = $derived(
-		meetups.filter((m) => {
-			const d = new Date(m.scheduled_for!);
+	let monthInteractions = $derived(
+		scheduledInteractions.filter((m) => {
+			if (!m.scheduled_for) return false;
+			const d = parseLocalDate(m.scheduled_for);
 			return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
 		})
 	);
@@ -33,7 +35,7 @@
 
 	async function loadData() {
 		isLoading = true;
-		await Promise.all([loadContacts(), loadMeetups()]);
+		await Promise.all([loadContacts(), loadScheduledInteractions()]);
 		isLoading = false;
 	}
 
@@ -42,26 +44,28 @@
 		if (data) contacts = data;
 	}
 
-	async function loadMeetups() {
-		// Get all scheduled meetups (past and future) with contacts via junction table
+	async function loadScheduledInteractions() {
+		// Get all interactions with either scheduled_for or occurred_at
 		const { data } = await supabase
 			.from('interactions')
 			.select('*, interaction_contacts(contact:contacts(*))')
-			.not('scheduled_for', 'is', null)
-			.order('scheduled_for', { ascending: true });
+			.or('scheduled_for.not.is.null,occurred_at.not.is.null')
+			.order('scheduled_for', { ascending: true, nullsFirst: false });
 
 		if (data) {
 			// Transform junction table data to contacts array
-			meetups = data.map((interaction) => ({
+			scheduledInteractions = data.map((interaction) => ({
 				...interaction,
 				contacts: (interaction.interaction_contacts as { contact: Contact }[])?.map(
 					(ic) => ic.contact
 				)
 			})) as (Interaction & { contacts?: Contact[] })[];
 
-			// Filter for upcoming only
+			// Filter for upcoming only (scheduled future interactions)
 			const now = new Date();
-			upcomingMeetups = meetups.filter((m) => new Date(m.scheduled_for!) >= now).slice(0, 5);
+			upcomingInteractions = scheduledInteractions
+				.filter((m) => m.scheduled_for && parseLocalDate(m.scheduled_for) >= now)
+				.slice(0, 5);
 		}
 	}
 </script>
@@ -75,21 +79,21 @@
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 			<!-- Calendar View -->
 			<div class="lg:col-span-2">
-				<CalendarView {meetups} {contacts} />
+				<CalendarView {scheduledInteractions} {contacts} />
 			</div>
 
 			<!-- Sidebar -->
 			<div class="space-y-6">
-				<!-- Upcoming Meetups -->
-				<UpcomingList meetups={upcomingMeetups} showViewAll={false} />
+				<!-- Upcoming Interactions -->
+				<UpcomingList interactions={upcomingInteractions} showViewAll={false} />
 
 				<!-- Quick Stats -->
 				<div class="bg-white rounded-xl border border-gray-200 p-4">
 					<h3 class="font-semibold text-gray-900 mb-3">This Month</h3>
 					<div class="space-y-2 text-sm">
 						<div class="flex justify-between">
-							<span class="text-gray-600">Scheduled meetups</span>
-							<span class="font-medium text-gray-900">{monthMeetups.length}</span>
+							<span class="text-gray-600">Scheduled interactions</span>
+							<span class="font-medium text-gray-900">{monthInteractions.length}</span>
 						</div>
 						<div class="flex justify-between">
 							<span class="text-gray-600">Birthdays</span>

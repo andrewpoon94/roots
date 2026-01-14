@@ -3,9 +3,11 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { supabase } from '$lib/supabase';
-	import type { Category, Contact, Interaction } from '$lib/types';
+	import type { Category, Contact, Interaction, InteractionType } from '$lib/types';
+	import { interactionIcons } from '$lib/types';
 	import PlantIcon from '$lib/components/PlantIcon.svelte';
 	import { calculatePlantHealth, daysSince } from '$lib/utils/plantHealth';
+	import { parseLocalDate, getDateString, getTodayString } from '$lib/utils/dateUtils';
 
 	let contact = $state<(Contact & { category: Category | null }) | null>(null);
 	let interactions = $state<Interaction[]>([]);
@@ -23,11 +25,14 @@
 
 	// Add interaction form
 	let showInteractionForm = $state(false);
-	let interactionType = $state<'text' | 'call' | 'hangout' | 'meetup'>('text');
+	let interactionType = $state<InteractionType>('text');
 	let interactionDate = $state(new Date().toISOString().split('T')[0]);
+	let interactionTime = $state('');
 	let interactionNotes = $state('');
 	let interactionLocation = $state('');
 	let savingInteraction = $state(false);
+	let isScheduled = $state(false); // false = past (occurred_at), true = future (scheduled_for)
+	let editingInteractionId = $state<string | null>(null); // null = creating new, string = editing existing
 
 	let contactId = $derived($page.params.id);
 
@@ -57,18 +62,34 @@
 	}
 
 	async function loadInteractions() {
-		// Query interactions via junction table
+		// Query interactions via junction table, including all contacts for each interaction
 		const { data: junctionData, error: err } = await supabase
 			.from('interaction_contacts')
-			.select('interaction:interactions(*)')
+			.select(`
+				interaction:interactions(
+					*,
+					interaction_contacts(
+						contact:contacts(*)
+					)
+				)
+			`)
 			.eq('contact_id', contactId);
 
 		if (err) {
 			error = err.message;
 		} else {
-			// Extract and sort interactions
+			// Extract and sort interactions, mapping nested contacts
 			const interactionList = junctionData
-				?.map((j) => j.interaction as Interaction)
+				?.map((j) => {
+					const interaction = j.interaction as Interaction & { interaction_contacts?: { contact: Contact }[] };
+					if (!interaction) return null;
+					// Extract contacts from nested junction table data
+					interaction.contacts = interaction.interaction_contacts
+						?.map((ic) => ic.contact)
+						.filter((c) => c !== null) || [];
+					delete interaction.interaction_contacts;
+					return interaction;
+				})
 				.filter((i) => i !== null)
 				.sort((a, b) => {
 					// Sort by occurred_at descending, nulls last
@@ -136,11 +157,44 @@
 		}
 	}
 
-	function openInteractionForm() {
+	function openInteractionForm(scheduled = false) {
+		editingInteractionId = null;
 		interactionType = 'text';
-		interactionDate = new Date().toISOString().split('T')[0];
+		interactionDate = getTodayString();
+		interactionTime = '';
 		interactionNotes = '';
 		interactionLocation = '';
+		isScheduled = scheduled;
+		showInteractionForm = true;
+	}
+
+	function editInteraction(interaction: Interaction) {
+		editingInteractionId = interaction.id;
+		interactionType = interaction.type;
+		interactionNotes = interaction.notes || '';
+		interactionLocation = interaction.location || '';
+
+		// Determine if this is scheduled or past
+		isScheduled = !!interaction.scheduled_for && !interaction.occurred_at;
+
+		// Parse date and time from the interaction using local time
+		const dateStr = interaction.scheduled_for || interaction.occurred_at;
+		if (dateStr) {
+			const date = parseLocalDate(dateStr);
+			interactionDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+			// Extract time if it's not the default noon
+			const hours = date.getHours();
+			const minutes = date.getMinutes();
+			if (hours !== 12 || minutes !== 0) {
+				interactionTime = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+			} else {
+				interactionTime = '';
+			}
+		} else {
+			interactionDate = getTodayString();
+			interactionTime = '';
+		}
+
 		showInteractionForm = true;
 	}
 
@@ -148,32 +202,71 @@
 		savingInteraction = true;
 		error = '';
 
-		// Insert interaction first (without contact_id - using junction table)
-		const { data: interaction, error: err } = await supabase
-			.from('interactions')
-			.insert({
-				type: interactionType,
-				occurred_at: new Date(interactionDate).toISOString(),
-				notes: interactionNotes.trim() || null,
-				location: interactionLocation.trim() || null
-			})
-			.select()
-			.single();
+		// Build the datetime string - use local time to avoid timezone shifts
+		// If time is provided, use it; otherwise use noon to avoid date boundary issues
+		const timeStr = interactionTime || '12:00';
+		const dateTimeStr = `${interactionDate}T${timeStr}:00`;
 
-		if (err) {
-			error = err.message;
-		} else if (interaction) {
-			// Insert junction table record
-			const { error: junctionErr } = await supabase.from('interaction_contacts').insert({
-				interaction_id: interaction.id,
-				contact_id: contactId
-			});
+		// Build interaction data
+		const interactionData: {
+			type: InteractionType;
+			occurred_at?: string | null;
+			scheduled_for?: string | null;
+			notes: string | null;
+			location: string | null;
+		} = {
+			type: interactionType,
+			notes: interactionNotes.trim() || null,
+			location: interactionLocation.trim() || null
+		};
 
-			if (junctionErr) {
-				error = junctionErr.message;
+		// Save to the appropriate field based on whether this is scheduled or past
+		// Clear the other field to handle switching between past/scheduled
+		if (isScheduled) {
+			interactionData.scheduled_for = dateTimeStr;
+			interactionData.occurred_at = null;
+		} else {
+			interactionData.occurred_at = dateTimeStr;
+			interactionData.scheduled_for = null;
+		}
+
+		if (editingInteractionId) {
+			// Update existing interaction
+			const { error: err } = await supabase
+				.from('interactions')
+				.update(interactionData)
+				.eq('id', editingInteractionId);
+
+			if (err) {
+				error = err.message;
 			} else {
 				showInteractionForm = false;
+				editingInteractionId = null;
 				await loadInteractions();
+			}
+		} else {
+			// Insert new interaction
+			const { data: interaction, error: err } = await supabase
+				.from('interactions')
+				.insert(interactionData)
+				.select()
+				.single();
+
+			if (err) {
+				error = err.message;
+			} else if (interaction) {
+				// Insert junction table record
+				const { error: junctionErr } = await supabase.from('interaction_contacts').insert({
+					interaction_id: interaction.id,
+					contact_id: contactId
+				});
+
+				if (junctionErr) {
+					error = junctionErr.message;
+				} else {
+					showInteractionForm = false;
+					await loadInteractions();
+				}
 			}
 		}
 		savingInteraction = false;
@@ -193,7 +286,7 @@
 
 	function formatDate(dateStr: string | null): string {
 		if (!dateStr) return '';
-		const date = new Date(dateStr);
+		const date = parseLocalDate(dateStr);
 		return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 	}
 
@@ -203,17 +296,73 @@
 		return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 	}
 
-	const typeIcons: Record<string, string> = {
-		text: '📱',
-		call: '📞',
-		hangout: '☕',
-		meetup: '📅'
-	};
 
-	let lastInteraction = $derived(interactions.find((i) => i.occurred_at));
+	function getOtherContacts(interaction: Interaction): Contact[] {
+		return interaction.contacts?.filter((c) => c.id !== contactId) || [];
+	}
+
+	// Split interactions into upcoming and history (using imported getDateString and getTodayString)
+	let upcomingInteractions = $derived(
+		interactions
+			.filter((i) => {
+				// Upcoming = has scheduled_for date that is today or in the future
+				if (!i.scheduled_for) return false;
+				const scheduledDate = getDateString(i.scheduled_for);
+				const todayStr = getTodayString();
+				return scheduledDate >= todayStr;
+			})
+			.sort((a, b) => {
+				// Sort upcoming by date ascending (soonest first)
+				return new Date(a.scheduled_for!).getTime() - new Date(b.scheduled_for!).getTime();
+			})
+	);
+
+	let pastInteractions = $derived(
+		interactions
+			.filter((i) => {
+				// History = has occurred_at (already happened) OR scheduled_for in the past
+				if (i.occurred_at) return true;
+				if (i.scheduled_for) {
+					const scheduledDate = getDateString(i.scheduled_for);
+					const todayStr = getTodayString();
+					return scheduledDate < todayStr;
+				}
+				return true; // No dates = treat as past
+			})
+			.sort((a, b) => {
+				// Sort history by date descending (most recent first)
+				const dateA = a.occurred_at || a.scheduled_for;
+				const dateB = b.occurred_at || b.scheduled_for;
+				if (!dateA && !dateB) return 0;
+				if (!dateA) return 1;
+				if (!dateB) return -1;
+				return new Date(dateB).getTime() - new Date(dateA).getTime();
+			})
+	);
+
+	let lastInteraction = $derived(pastInteractions.find((i) => i.occurred_at));
 	let daysSinceLastInteraction = $derived(lastInteraction ? daysSince(lastInteraction.occurred_at) : null);
 	let cadence = $derived(contact?.category?.cadence_days || 30);
 	let health = $derived(calculatePlantHealth(daysSinceLastInteraction, cadence));
+
+	function formatUpcomingDate(dateStr: string | null): string {
+		if (!dateStr) return '';
+		const date = parseLocalDate(dateStr);
+
+		// Compare dates at midnight local time
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+		const compareDate = new Date(date);
+		compareDate.setHours(0, 0, 0, 0);
+
+		const diffTime = compareDate.getTime() - today.getTime();
+		const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+		if (diffDays === 0) return 'Today';
+		if (diffDays === 1) return 'Tomorrow';
+		if (diffDays < 7 && diffDays > 0) return date.toLocaleDateString('en-US', { weekday: 'long' });
+		return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+	}
 </script>
 
 <div class="container mx-auto px-4 py-6 sm:py-8 max-w-2xl">
@@ -337,33 +486,36 @@
 			{/if}
 		</div>
 
-		<!-- Interactions History -->
-		<div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm">
-			<div class="flex justify-between items-center mb-4">
-				<h2 class="text-lg font-bold text-gray-900">History</h2>
-				<button
-					onclick={openInteractionForm}
-					class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700 transition-colors"
-				>
-					+ Log
-				</button>
-			</div>
+		<!-- Upcoming Interactions -->
+		{#if upcomingInteractions.length > 0}
+			<div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 sm:p-6 shadow-sm mb-6">
+				<div class="flex justify-between items-center mb-4">
+					<h2 class="text-lg font-bold text-blue-900 flex items-center gap-2">
+						<span class="text-xl">📅</span> Upcoming
+					</h2>
+					<button
+						onclick={() => openInteractionForm(true)}
+						class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700 transition-colors"
+					>
+						+ Schedule
+					</button>
+				</div>
 
-			{#if interactions.length === 0}
-				<p class="text-gray-500 text-center py-8">No interactions yet</p>
-			{:else}
 				<div class="space-y-2 sm:space-y-3">
-					{#each interactions as interaction}
-						<div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-							<span class="text-lg sm:text-xl">{typeIcons[interaction.type] || '📝'}</span>
+					{#each upcomingInteractions as interaction}
+						<div class="flex items-start gap-3 p-3 bg-white/70 backdrop-blur-sm rounded-lg border border-blue-100">
+							<span class="text-lg sm:text-xl">{interactionIcons[interaction.type] || '📝'}</span>
 							<div class="flex-1 min-w-0">
 								<div class="flex flex-wrap items-center gap-2">
 									<span class="font-medium text-gray-900 capitalize">{interaction.type}</span>
-									{#if interaction.occurred_at}
+									{#if getOtherContacts(interaction).length > 0}
 										<span class="text-gray-500 text-xs sm:text-sm">
-											{formatDate(interaction.occurred_at)}
+											with {getOtherContacts(interaction).map(c => c.name).join(', ')}
 										</span>
 									{/if}
+									<span class="bg-blue-100 text-blue-700 text-xs font-medium px-2 py-0.5 rounded-full">
+										{formatUpcomingDate(interaction.scheduled_for)}
+									</span>
 								</div>
 								{#if interaction.location}
 									<p class="text-gray-600 text-xs sm:text-sm">📍 {interaction.location}</p>
@@ -373,8 +525,78 @@
 								{/if}
 							</div>
 							<button
+								onclick={() => editInteraction(interaction)}
+								class="text-gray-400 hover:text-blue-600 text-sm p-1"
+								title="Edit"
+							>
+								✎
+							</button>
+							<button
 								onclick={() => deleteInteraction(interaction.id)}
 								class="text-gray-400 hover:text-red-600 text-sm p-1"
+								title="Delete"
+							>
+								✕
+							</button>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
+
+		<!-- Interactions History -->
+		<div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm">
+			<div class="flex justify-between items-center mb-4">
+				<h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+					<span class="text-xl">📜</span> History
+				</h2>
+				<button
+					onclick={() => openInteractionForm(false)}
+					class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700 transition-colors"
+				>
+					+ Log
+				</button>
+			</div>
+
+			{#if pastInteractions.length === 0}
+				<p class="text-gray-500 text-center py-8">No past interactions yet</p>
+			{:else}
+				<div class="space-y-2 sm:space-y-3">
+					{#each pastInteractions as interaction}
+						<div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+							<span class="text-lg sm:text-xl opacity-70">{interactionIcons[interaction.type] || '📝'}</span>
+							<div class="flex-1 min-w-0">
+								<div class="flex flex-wrap items-center gap-2">
+									<span class="font-medium text-gray-700 capitalize">{interaction.type}</span>
+									{#if getOtherContacts(interaction).length > 0}
+										<span class="text-gray-500 text-xs sm:text-sm">
+											with {getOtherContacts(interaction).map(c => c.name).join(', ')}
+										</span>
+									{/if}
+									{#if interaction.occurred_at || interaction.scheduled_for}
+										<span class="text-gray-400 text-xs sm:text-sm">
+											{formatDate(interaction.occurred_at || interaction.scheduled_for)}
+										</span>
+									{/if}
+								</div>
+								{#if interaction.location}
+									<p class="text-gray-500 text-xs sm:text-sm">📍 {interaction.location}</p>
+								{/if}
+								{#if interaction.notes}
+									<p class="text-gray-500 text-xs sm:text-sm mt-1">{interaction.notes}</p>
+								{/if}
+							</div>
+							<button
+								onclick={() => editInteraction(interaction)}
+								class="text-gray-400 hover:text-green-600 text-sm p-1"
+								title="Edit"
+							>
+								✎
+							</button>
+							<button
+								onclick={() => deleteInteraction(interaction.id)}
+								class="text-gray-400 hover:text-red-600 text-sm p-1"
+								title="Delete"
 							>
 								✕
 							</button>
@@ -389,9 +611,33 @@
 	{#if showInteractionForm}
 		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
 			<div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
-				<h2 class="text-xl font-bold text-gray-900 mb-4">Log Interaction</h2>
+				<h2 class="text-xl font-bold text-gray-900 mb-4">
+					{editingInteractionId ? 'Edit Interaction' : isScheduled ? 'Schedule Interaction' : 'Log Interaction'}
+				</h2>
 
 				<div class="space-y-4">
+					<!-- Past/Scheduled Toggle -->
+					<div class="flex rounded-lg overflow-hidden border border-gray-300">
+						<button
+							type="button"
+							onclick={() => (isScheduled = false)}
+							class="flex-1 py-2 text-sm font-medium transition-colors {!isScheduled
+								? 'bg-green-600 text-white'
+								: 'bg-gray-50 text-gray-700 hover:bg-gray-100'}"
+						>
+							Past
+						</button>
+						<button
+							type="button"
+							onclick={() => (isScheduled = true)}
+							class="flex-1 py-2 text-sm font-medium transition-colors {isScheduled
+								? 'bg-blue-600 text-white'
+								: 'bg-gray-50 text-gray-700 hover:bg-gray-100'}"
+						>
+							Scheduled
+						</button>
+					</div>
+
 					<div>
 						<label for="type" class="block text-sm font-medium text-gray-700 mb-1">Type</label>
 						<select
@@ -399,21 +645,34 @@
 							bind:value={interactionType}
 							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
 						>
-							<option value="text">📱 Text</option>
+							<option value="text">💬 Text</option>
 							<option value="call">📞 Call</option>
-							<option value="hangout">☕ Hangout</option>
-							<option value="meetup">📅 Meetup</option>
+							<option value="meal">🍜 Meal</option>
+							<option value="drinks">🍺 Drinks</option>
+							<option value="activity">🏃 Activity</option>
 						</select>
 					</div>
 
-					<div>
-						<label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
-						<input
-							id="date"
-							type="date"
-							bind:value={interactionDate}
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
-						/>
+					<div class="flex gap-3">
+						<div class="flex-1">
+							<label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+							<input
+								id="date"
+								type="date"
+								bind:value={interactionDate}
+								class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							/>
+						</div>
+						<div class="w-32">
+							<label for="time" class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+							<input
+								id="time"
+								type="time"
+								bind:value={interactionTime}
+								placeholder="Optional"
+								class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							/>
+						</div>
 					</div>
 
 					<div>
@@ -445,7 +704,7 @@
 
 				<div class="flex gap-3 mt-6">
 					<button
-						onclick={() => (showInteractionForm = false)}
+						onclick={() => { showInteractionForm = false; editingInteractionId = null; }}
 						class="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
 					>
 						Cancel
@@ -453,9 +712,11 @@
 					<button
 						onclick={saveInteraction}
 						disabled={savingInteraction}
-						class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+						class="flex-1 text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50 {isScheduled
+							? 'bg-blue-600 hover:bg-blue-700'
+							: 'bg-green-600 hover:bg-green-700'}"
 					>
-						{savingInteraction ? 'Saving...' : 'Save'}
+						{savingInteraction ? 'Saving...' : editingInteractionId ? 'Update' : 'Save'}
 					</button>
 				</div>
 			</div>

@@ -6,6 +6,7 @@
 	import ConversationCard from '$lib/components/ConversationCard.svelte';
 	import NurtureList from '$lib/components/NurtureList.svelte';
 	import UpcomingList from '$lib/components/UpcomingList.svelte';
+	import { toLocalISOString } from '$lib/utils/dateUtils';
 
 	interface ContactWithHealth extends Contact {
 		lastInteraction: Interaction | null;
@@ -15,7 +16,7 @@
 
 	let contacts = $state<ContactWithHealth[]>([]);
 	let categories = $state<Category[]>([]);
-	let upcomingMeetups = $state<(Interaction & { contacts?: Contact[] })[]>([]);
+	let upcomingInteractions = $state<(Interaction & { contacts?: Contact[] })[]>([]);
 	let isLoading = $state(true);
 	let successMessage = $state<string | null>(null);
 
@@ -33,7 +34,7 @@
 
 	async function loadData() {
 		isLoading = true;
-		await Promise.all([loadContacts(), loadCategories(), loadUpcomingMeetups()]);
+		await Promise.all([loadContacts(), loadCategories(), loadUpcomingInteractions()]);
 		isLoading = false;
 	}
 
@@ -85,21 +86,21 @@
 		if (data) categories = data;
 	}
 
-	async function loadUpcomingMeetups() {
-		console.log('Loading upcoming meetups...');
+	async function loadUpcomingInteractions() {
+		console.log('Loading upcoming interactions...');
 		const { data, error } = await supabase
 			.from('interactions')
 			.select('*, interaction_contacts(contact:contacts(*))')
 			.not('scheduled_for', 'is', null)
-			.gte('scheduled_for', new Date().toISOString())
+			.gte('scheduled_for', toLocalISOString(new Date()))
 			.order('scheduled_for', { ascending: true })
 			.limit(5);
 
-		console.log('Upcoming meetups from DB:', data);
-		if (error) console.error('Error loading meetups:', error);
+		console.log('Upcoming interactions from DB:', data);
+		if (error) console.error('Error loading interactions:', error);
 
 		if (data) {
-			upcomingMeetups = data.map((interaction) => ({
+			upcomingInteractions = data.map((interaction) => ({
 				...interaction,
 				contacts: (interaction.interaction_contacts as { contact: Contact }[])?.map(
 					(ic) => ic.contact
@@ -108,7 +109,10 @@
 		}
 	}
 
-	async function handleParsed(response: AgenticResponse) {
+	async function handleParsed(response: AgenticResponse, originalInput: string) {
+		// Store the original user message in conversation history
+		conversationMessages = [{ role: 'user', content: originalInput }];
+
 		// Store the response in conversation state
 		pendingOperations = response.operations;
 		currentSummary = response.summary;
@@ -119,13 +123,12 @@
 	async function handleFollowUp(message: string) {
 		isProcessing = true;
 
-		// Add the previous assistant response and user follow-up to conversation
-		const updatedMessages: ConversationMessage[] = [
+		// Build conversation history (previous messages only, not the current one)
+		// The current user message is sent as 'input', not in the conversation array
+		const conversationHistory: ConversationMessage[] = [
 			...conversationMessages,
-			{ role: 'assistant', content: currentSummary, operations: pendingOperations },
-			{ role: 'user', content: message }
+			{ role: 'assistant', content: currentSummary, operations: pendingOperations }
 		];
-		conversationMessages = updatedMessages;
 
 		try {
 			const response = await fetch('/api/parse', {
@@ -133,7 +136,8 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					input: message,
-					conversation: updatedMessages
+					conversation: conversationHistory,
+					timezoneOffset: new Date().getTimezoneOffset()
 				})
 			});
 
@@ -142,6 +146,13 @@
 			}
 
 			const data: AgenticResponse = await response.json();
+
+			// Update conversation history with the user message and previous assistant response
+			conversationMessages = [
+				...conversationHistory,
+				{ role: 'user', content: message }
+			];
+
 			pendingOperations = data.operations;
 			currentSummary = data.summary;
 			needsClarification = data.needs_clarification || false;
@@ -183,7 +194,7 @@
 				resetConversation();
 				console.log('Reloading data...');
 				await loadData();
-				console.log('Data reloaded. Upcoming meetups:', upcomingMeetups);
+				console.log('Data reloaded. Upcoming interactions:', upcomingInteractions);
 
 				setTimeout(() => {
 					successMessage = null;
@@ -260,6 +271,6 @@
 		</div>
 
 		<!-- Coming Up -->
-		<UpcomingList meetups={upcomingMeetups} showViewAll={true} />
+		<UpcomingList interactions={upcomingInteractions} showViewAll={true} />
 	{/if}
 </div>

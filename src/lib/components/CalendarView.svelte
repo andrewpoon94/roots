@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { Contact, Interaction } from '$lib/types';
+	import { parseLocalDate } from '$lib/utils/dateUtils';
 
 	interface CalendarEvent {
 		id: string;
-		type: 'meetup' | 'birthday';
+		type: 'interaction' | 'birthday';
+		subtype?: 'scheduled' | 'past'; // For interactions: scheduled (future) vs past (occurred)
 		title: string;
 		contactIds: string[];
 		date: Date;
@@ -12,11 +14,11 @@
 	}
 
 	interface Props {
-		meetups: (Interaction & { contacts?: Contact[] })[];
+		scheduledInteractions: (Interaction & { contacts?: Contact[] })[];
 		contacts: Contact[];
 	}
 
-	let { meetups, contacts }: Props = $props();
+	let { scheduledInteractions, contacts }: Props = $props();
 
 	function formatContactNames(eventContacts?: Contact[]): string {
 		if (!eventContacts || eventContacts.length === 0) return 'Unknown';
@@ -72,22 +74,27 @@
 	let eventsMap = $derived.by(() => {
 		const map = new Map<string, CalendarEvent[]>();
 
-		// Add meetups
-		meetups.forEach((meetup) => {
-			if (!meetup.scheduled_for) return;
-			const date = new Date(meetup.scheduled_for);
+		// Add interactions (both scheduled and past)
+		scheduledInteractions.forEach((interaction) => {
+			// Use scheduled_for if available, otherwise use occurred_at
+			const dateStr = interaction.scheduled_for || interaction.occurred_at;
+			if (!dateStr) return;
+
+			const date = parseLocalDate(dateStr);
 			if (date.getMonth() !== currentMonth || date.getFullYear() !== currentYear) return;
 
+			const isPast = !interaction.scheduled_for && !!interaction.occurred_at;
 			const key = date.getDate().toString();
 			const existing = map.get(key) || [];
 			existing.push({
-				id: meetup.id,
-				type: 'meetup',
-				title: formatContactNames(meetup.contacts),
-				contactIds: meetup.contacts?.map((c) => c.id) || [],
+				id: interaction.id,
+				type: 'interaction',
+				subtype: isPast ? 'past' : 'scheduled',
+				title: formatContactNames(interaction.contacts),
+				contactIds: interaction.contacts?.map((c) => c.id) || [],
 				date: date,
 				time: date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-				location: meetup.location || undefined
+				location: interaction.location || undefined
 			});
 			map.set(key, existing);
 		});
@@ -202,10 +209,14 @@
 									href="/contacts/{event.contactIds[0] || ''}"
 									class="block text-xs truncate rounded px-1 py-0.5 transition-colors {event.type === 'birthday'
 										? 'bg-pink-100 text-pink-700 hover:bg-pink-200'
-										: 'bg-green-100 text-green-700 hover:bg-green-200'}"
+										: event.subtype === 'past'
+											? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+											: 'bg-green-100 text-green-700 hover:bg-green-200'}"
 								>
 									{#if event.type === 'birthday'}
 										🎂
+									{:else if event.subtype === 'past'}
+										✓
 									{:else}
 										☕
 									{/if}
@@ -224,9 +235,12 @@
 	</div>
 
 	<!-- Legend -->
-	<div class="p-3 border-t border-gray-200 flex gap-4 text-xs text-gray-600">
+	<div class="p-3 border-t border-gray-200 flex flex-wrap gap-4 text-xs text-gray-600">
 		<span class="flex items-center gap-1">
-			<span class="w-3 h-3 rounded bg-green-100"></span> Meetups
+			<span class="w-3 h-3 rounded bg-green-100"></span> Scheduled
+		</span>
+		<span class="flex items-center gap-1">
+			<span class="w-3 h-3 rounded bg-blue-100"></span> Past
 		</span>
 		<span class="flex items-center gap-1">
 			<span class="w-3 h-3 rounded bg-pink-100"></span> Birthdays

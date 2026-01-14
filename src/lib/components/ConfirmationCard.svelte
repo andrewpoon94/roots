@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { ParsedInteraction } from '../../routes/api/parse/+server';
 	import type { Category } from '$lib/types';
+	import { interactionIcons } from '$lib/types';
+	import { parseLocalDate } from '$lib/utils/dateUtils';
 
 	interface Props {
 		parsed: ParsedInteraction;
@@ -52,25 +54,15 @@
 	}
 
 	function getTypeIcon(type: string | undefined): string {
-		switch (type) {
-			case 'text':
-				return '💬';
-			case 'call':
-				return '📞';
-			case 'hangout':
-				return '🤝';
-			case 'meetup':
-				return '☕';
-			default:
-				return '📝';
-		}
+		if (!type) return '📝';
+		return interactionIcons[type as keyof typeof interactionIcons] || '📝';
 	}
 
 	function formatTiming(timing: string | undefined, isScheduled: boolean | undefined): string {
 		if (!timing) return isScheduled ? 'No time set' : 'Just now';
 
 		try {
-			const date = new Date(timing);
+			const date = parseLocalDate(timing);
 			const now = new Date();
 			const isToday = date.toDateString() === now.toDateString();
 			const isTomorrow = date.toDateString() === new Date(now.getTime() + 86400000).toDateString();
@@ -89,7 +81,7 @@
 
 	function formatRecurringDate(timing: string): string {
 		try {
-			const date = new Date(timing);
+			const date = parseLocalDate(timing);
 			return date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 		} catch {
 			return timing;

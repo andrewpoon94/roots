@@ -1,24 +1,26 @@
 <script lang="ts">
 	import type { Contact, Interaction } from '$lib/types';
+	import { interactionIcons } from '$lib/types';
+	import { parseLocalDate } from '$lib/utils/dateUtils';
 
-	interface MeetupWithContacts extends Interaction {
+	interface InteractionWithContacts extends Interaction {
 		contacts?: Contact[];
 	}
 
 	interface Props {
-		meetups: MeetupWithContacts[];
+		interactions: InteractionWithContacts[];
 		showViewAll?: boolean;
 	}
 
-	let { meetups, showViewAll = true }: Props = $props();
+	let { interactions, showViewAll = true }: Props = $props();
 
 	$effect(() => {
-		console.log('UpcomingList received meetups:', meetups.map(m => ({ id: m.id, scheduled_for: m.scheduled_for })));
+		console.log('UpcomingList received interactions:', interactions.map(m => ({ id: m.id, scheduled_for: m.scheduled_for })));
 	});
 
 	function formatDate(dateStr: string): string {
 		console.log('formatDate called with:', dateStr);
-		const date = new Date(dateStr);
+		const date = parseLocalDate(dateStr);
 		console.log('Parsed date:', date.toISOString(), 'Local:', date.toLocaleString());
 		const now = new Date();
 		const isToday = date.toDateString() === now.toDateString();
@@ -40,18 +42,7 @@
 	}
 
 	function getTypeIcon(type: string): string {
-		switch (type) {
-			case 'text':
-				return '💬';
-			case 'call':
-				return '📞';
-			case 'hangout':
-				return '🤝';
-			case 'meetup':
-				return '☕';
-			default:
-				return '📝';
-		}
+		return interactionIcons[type as keyof typeof interactionIcons] || '📝';
 	}
 
 	function formatContactNames(contacts?: Contact[]): string {
@@ -62,41 +53,45 @@
 	}
 </script>
 
-<section>
-	<h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-		<span>📅</span> Coming Up
-	</h2>
-	{#if meetups.length === 0}
-		<div class="bg-gray-50 rounded-xl p-4 text-center text-gray-500">
-			No upcoming meetups scheduled.
-		</div>
-	{:else}
-		<div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
-			{#each meetups as meetup}
-				<a
-					href="/contacts/{meetup.contacts?.[0]?.id || ''}"
-					class="flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors"
-				>
-					<span class="text-xl">{getTypeIcon(meetup.type)}</span>
-					<div class="flex-1 min-w-0">
-						<p class="font-medium text-gray-900 truncate">{formatContactNames(meetup.contacts)}</p>
-						<p class="text-sm text-gray-500">
-							{meetup.scheduled_for ? formatDate(meetup.scheduled_for) : 'No time set'}
-						</p>
-					</div>
-					{#if meetup.location}
-						<span class="text-xs text-gray-400 capitalize">{meetup.location}</span>
-					{/if}
-				</a>
-			{/each}
-		</div>
+<section class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 sm:p-6 shadow-sm">
+	<div class="flex justify-between items-center mb-4">
+		<h2 class="text-lg font-bold text-blue-900 flex items-center gap-2">
+			<span class="text-xl">📅</span> Coming Up
+		</h2>
 		{#if showViewAll}
 			<a
 				href="/calendar"
-				class="block text-center text-sm text-green-600 hover:text-green-700 mt-2"
+				class="text-sm text-blue-600 hover:text-blue-700"
 			>
-				View calendar →
+				View all →
 			</a>
 		{/if}
+	</div>
+	{#if interactions.length === 0}
+		<div class="bg-white/70 backdrop-blur-sm rounded-lg p-4 text-center text-gray-500">
+			No upcoming interactions scheduled.
+		</div>
+	{:else}
+		<div class="space-y-2 sm:space-y-3">
+			{#each interactions as interaction}
+				<a
+					href="/contacts/{interaction.contacts?.[0]?.id || ''}"
+					class="flex items-start gap-3 p-3 bg-white/70 backdrop-blur-sm rounded-lg border border-blue-100 hover:bg-white/90 transition-colors block"
+				>
+					<span class="text-lg sm:text-xl">{getTypeIcon(interaction.type)}</span>
+					<div class="flex-1 min-w-0">
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="font-medium text-gray-900 truncate">{formatContactNames(interaction.contacts)}</span>
+							<span class="bg-blue-100 text-blue-700 text-xs font-medium px-2 py-0.5 rounded-full">
+								{interaction.scheduled_for ? formatDate(interaction.scheduled_for) : 'No time set'}
+							</span>
+						</div>
+						{#if interaction.location}
+							<p class="text-gray-600 text-xs sm:text-sm">📍 {interaction.location}</p>
+						{/if}
+					</div>
+				</a>
+			{/each}
+		</div>
 	{/if}
 </section>

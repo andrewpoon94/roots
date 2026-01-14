@@ -19,21 +19,28 @@ export interface Contact {
 
 export interface Interaction {
 	id: string;
-	contact_id?: string; // Deprecated: use contacts array via junction table
-	type: 'text' | 'call' | 'hangout' | 'meetup';
+	type: 'text' | 'call' | 'meal' | 'drinks' | 'activity';
 	occurred_at: string | null;
 	scheduled_for: string | null;
 	location: string | null;
 	notes: string | null;
 	created_at: string;
-	contact?: Contact; // Deprecated: use contacts array
 	contacts?: Contact[]; // Multiple contacts via interaction_contacts junction table
 }
 
 export type PlantHealth = 'thriving' | 'healthy' | 'needs-attention' | 'wilting' | 'dead';
 
 // Agentic operation types
-export type InteractionType = 'text' | 'call' | 'hangout' | 'meetup';
+export type InteractionType = 'text' | 'call' | 'meal' | 'drinks' | 'activity';
+
+// Icon mapping for interaction types
+export const interactionIcons: Record<InteractionType, string> = {
+	text: '💬',
+	call: '📞',
+	meal: '🍜',
+	drinks: '🍺',
+	activity: '🏃'
+};
 
 export interface CreateContactOp {
 	type: 'create_contact';
@@ -71,7 +78,17 @@ export interface UpdateContactOp {
 	};
 }
 
-export type Operation = CreateContactOp | CreateInteractionOp | UpdateInteractionOp | UpdateContactOp;
+export interface DeleteContactOp {
+	type: 'delete_contact';
+	contact_id: string;
+}
+
+export interface DeleteInteractionOp {
+	type: 'delete_interaction';
+	interaction_id: string;
+}
+
+export type Operation = CreateContactOp | CreateInteractionOp | UpdateInteractionOp | UpdateContactOp | DeleteContactOp | DeleteInteractionOp;
 
 export type ExecutedOperation = Operation & {
 	status: 'success' | 'failed';

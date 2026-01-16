@@ -34,8 +34,51 @@
 
 	async function loadData() {
 		isLoading = true;
+		// First, convert any past scheduled events to completed interactions
+		await convertPastScheduledEvents();
 		await Promise.all([loadContacts(), loadCategories(), loadUpcomingInteractions()]);
 		isLoading = false;
+	}
+
+	/**
+	 * Automatically convert scheduled events that have passed to completed interactions.
+	 * This ensures they count towards "days since last interaction" calculations.
+	 */
+	async function convertPastScheduledEvents() {
+		const today = toLocalISOString(new Date());
+
+		// Find all scheduled events that are in the past
+		const { data: pastScheduledEvents, error } = await supabase
+			.from('interactions')
+			.select('id, scheduled_for')
+			.not('scheduled_for', 'is', null)
+			.lt('scheduled_for', today);
+
+		if (error) {
+			console.error('Error finding past scheduled events:', error);
+			return;
+		}
+
+		if (!pastScheduledEvents || pastScheduledEvents.length === 0) {
+			return;
+		}
+
+		console.log(`Converting ${pastScheduledEvents.length} past scheduled event(s) to completed interactions`);
+
+		// Convert each past scheduled event to a completed interaction
+		for (const event of pastScheduledEvents) {
+			const { error: updateError } = await supabase
+				.from('interactions')
+				.update({
+					occurred_at: event.scheduled_for,  // Mark as occurred at the scheduled time
+					scheduled_for: null                 // Clear the scheduled date
+				})
+				.eq('id', event.id);
+
+			if (updateError) {
+				console.error(`Error converting event ${event.id}:`, updateError);
+			}
+		}
 	}
 
 	async function loadContacts() {

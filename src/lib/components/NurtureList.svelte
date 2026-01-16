@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Contact, Category, Interaction } from '$lib/types';
-	import { calculatePlantHealth } from '$lib/utils/plantHealth';
+	import { calculatePlantHealth, daysSince } from '$lib/utils/plantHealth';
 	import PlantIcon from './PlantIcon.svelte';
 
 	interface ContactWithHealth extends Contact {
@@ -36,16 +36,16 @@
 			{#each needsNurturing as contact}
 				<a
 					href="/contacts/{contact.id}"
-					class="flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors"
+					class="group flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors"
 				>
 					<PlantIcon
 						health={calculatePlantHealth(
-							contact.lastInteraction?.occurred_at || null,
+							daysSince(contact.lastInteraction?.occurred_at || null),
 							contact.category?.cadence_days || 30
 						)}
 					/>
 					<div class="flex-1 min-w-0">
-						<p class="font-medium text-gray-900 truncate">{contact.name}</p>
+						<p class="font-medium text-gray-900 truncate group-hover:text-green-600 group-hover:underline transition-colors">{contact.name}</p>
 						<p class="text-sm text-gray-500">
 							{#if contact.daysOverdue > 0}
 								{contact.daysOverdue} days overdue

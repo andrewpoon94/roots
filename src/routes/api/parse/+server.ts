@@ -446,10 +446,19 @@ async function executeOperations(operations: Operation[]): Promise<ExecutedOpera
 				}
 
 				case 'update_contact': {
+					// Resolve placeholder if this is a newly created contact
+					const resolvedContactId = op.contact_id.startsWith('$new_contact_')
+						? newContactMap[op.contact_id]
+						: op.contact_id;
+
+					if (!resolvedContactId) {
+						throw new Error(`Could not resolve contact_id: ${op.contact_id}`);
+					}
+
 					const { error } = await supabase
 						.from('contacts')
 						.update(op.updates)
-						.eq('id', op.contact_id);
+						.eq('id', resolvedContactId);
 
 					if (error) throw error;
 					results.push({ ...op, status: 'success' });

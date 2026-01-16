@@ -120,6 +120,23 @@
 		saving = false;
 	}
 
+	async function deleteContact(e: Event, contactId: string, contactName: string) {
+		e.preventDefault();
+		e.stopPropagation();
+
+		if (!confirm(`Delete "${contactName}" and all their interactions? This cannot be undone.`)) {
+			return;
+		}
+
+		const { error: err } = await supabase.from('contacts').delete().eq('id', contactId);
+
+		if (err) {
+			error = err.message;
+		} else {
+			await loadContacts();
+		}
+	}
+
 	function handleSortChange(value: 'overdue' | 'name' | 'category' | 'recent') {
 		sortBy = value;
 	}
@@ -210,11 +227,11 @@
 				{@const status = getStatusText(contact.daysSinceVal, contact.cadence)}
 				<a
 					href="/contacts/{contact.id}"
-					class="flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition-shadow"
+					class="group flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition-shadow"
 				>
 					<PlantIcon {health} size="md" />
 					<div class="flex-1 min-w-0">
-						<h3 class="font-medium text-gray-900 truncate">{contact.name}</h3>
+						<h3 class="font-medium text-gray-900 truncate group-hover:text-green-600 group-hover:underline transition-colors">{contact.name}</h3>
 						<div class="flex flex-wrap items-center gap-2 text-sm">
 							{#if contact.category}
 								<span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs">
@@ -224,7 +241,16 @@
 							<span class="text-gray-500">{status}</span>
 						</div>
 					</div>
-					<span class="text-gray-400">→</span>
+					<button
+					onclick={(e) => deleteContact(e, contact.id, contact.name)}
+					class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-600 p-1 rounded transition-all"
+					title="Delete contact"
+				>
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+						<path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+					</svg>
+				</button>
+				<span class="text-gray-400">→</span>
 				</a>
 			{/each}
 		</div>

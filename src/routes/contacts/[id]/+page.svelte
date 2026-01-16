@@ -653,7 +653,7 @@
 						</select>
 					</div>
 
-					<div class="flex gap-3">
+					<div class="flex flex-col sm:flex-row gap-3">
 						<div class="flex-1">
 							<label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
 							<input
@@ -663,7 +663,7 @@
 								class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
 							/>
 						</div>
-						<div class="w-32">
+						<div class="w-full sm:w-32">
 							<label for="time" class="block text-sm font-medium text-gray-700 mb-1">Time</label>
 							<input
 								id="time"

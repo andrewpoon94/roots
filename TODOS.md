@@ -47,4 +47,4 @@ Additional features and improvements not covered in BUILD_PLAN.md.
 
 ## 5. Work out why Claire Dennis is 895 days overdue, and why Cute always has a skull
 
-## 6.
+## 6. Add location of contact!!!!!

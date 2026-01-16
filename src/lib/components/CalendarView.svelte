@@ -99,13 +99,26 @@
 			map.set(key, existing);
 		});
 
-		// Add birthdays
+		// Add birthdays (handles both MM-DD and legacy YYYY-MM-DD formats)
 		contacts.forEach((contact) => {
 			if (!contact.birthday) return;
-			const bday = new Date(contact.birthday + 'T00:00:00');
-			if (bday.getMonth() !== currentMonth) return;
+			const parts = contact.birthday.split('-');
+			let month: number, day: number;
+			if (parts.length === 2) {
+				// New MM-DD format
+				month = parseInt(parts[0]) - 1;
+				day = parseInt(parts[1]);
+			} else if (parts.length === 3) {
+				// Old YYYY-MM-DD format
+				month = parseInt(parts[1]) - 1;
+				day = parseInt(parts[2]);
+			} else {
+				return;
+			}
+			if (month !== currentMonth) return;
 
-			const key = bday.getDate().toString();
+			const bday = new Date(currentYear, month, day);
+			const key = day.toString();
 			const existing = map.get(key) || [];
 			existing.push({
 				id: `bday-${contact.id}`,

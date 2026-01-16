@@ -2,16 +2,19 @@
 	import type { Category } from '$lib/types';
 
 	type SortOption = 'overdue' | 'name' | 'category' | 'recent';
+	type GroupByOption = 'none' | 'category';
 
 	interface Props {
 		categories: Category[];
 		sortBy: SortOption;
 		filterCategory: string;
+		groupBy?: GroupByOption;
 		onSortChange: (value: SortOption) => void;
 		onFilterChange: (value: string) => void;
+		onGroupByChange?: (value: GroupByOption) => void;
 	}
 
-	let { categories, sortBy, filterCategory, onSortChange, onFilterChange }: Props = $props();
+	let { categories, sortBy, filterCategory, groupBy = 'none', onSortChange, onFilterChange, onGroupByChange }: Props = $props();
 
 	function handleSortChange(e: Event) {
 		const target = e.target as HTMLSelectElement;
@@ -21,6 +24,11 @@
 	function handleFilterChange(e: Event) {
 		const target = e.target as HTMLSelectElement;
 		onFilterChange(target.value);
+	}
+
+	function handleGroupByChange(e: Event) {
+		const target = e.target as HTMLSelectElement;
+		onGroupByChange?.(target.value as GroupByOption);
 	}
 </script>
 
@@ -53,4 +61,18 @@
 			{/each}
 		</select>
 	</div>
+	{#if onGroupByChange}
+		<div class="flex-1">
+			<label for="groupby" class="block text-xs text-gray-500 mb-1">Group by</label>
+			<select
+				id="groupby"
+				value={groupBy}
+				onchange={handleGroupByChange}
+				class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-green-500 focus:border-transparent"
+			>
+				<option value="none">None</option>
+				<option value="category">Category</option>
+			</select>
+		</div>
+	{/if}
 </div>

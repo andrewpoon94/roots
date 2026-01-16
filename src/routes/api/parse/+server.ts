@@ -204,10 +204,11 @@ Updates a contact's information.
   "type": "update_contact",
   "contact_id": "uuid",
   "updates": {
-    "birthday": "YYYY-MM-DD",
+    "birthday": "MM-DD",
     "notes": "new notes"
   }
 }
+- Birthday format is MM-DD (month-day only, no year). Example: "03-15" for March 15th.
 
 ### delete_contact
 Deletes a contact and all associated data.
@@ -552,12 +553,20 @@ export const POST: RequestHandler = async ({ request }) => {
 		console.log('=== INTERACTION CONTEXT ===');
 		console.log(interactionContext);
 
-		const today = new Date();
-		const todayStr = today.toISOString().split('T')[0];
-		const dayName = today.toLocaleDateString('en-US', { weekday: 'long' });
-
 		// Get timezone offset from request body, default to 0 (UTC) if not provided
+		// timezoneOffset is in minutes, positive for west of UTC (e.g., -300 for EST which is UTC-5)
 		const timezoneOffset = body.timezoneOffset ?? 0;
+
+		// Calculate the user's local date/time by adjusting for their timezone
+		// JavaScript's getTimezoneOffset returns the offset in minutes from UTC
+		// e.g., for EST (UTC-5), it returns 300
+		const serverNow = new Date();
+		const serverOffset = serverNow.getTimezoneOffset(); // Server's offset from UTC in minutes
+		// Adjust from server time to user's local time
+		const userLocalTime = new Date(serverNow.getTime() + (serverOffset - timezoneOffset) * 60 * 1000);
+
+		const todayStr = `${userLocalTime.getFullYear()}-${String(userLocalTime.getMonth() + 1).padStart(2, '0')}-${String(userLocalTime.getDate()).padStart(2, '0')}`;
+		const dayName = userLocalTime.toLocaleDateString('en-US', { weekday: 'long' });
 		const systemPrompt = buildSystemPrompt(contactList, interactionContext, todayStr, dayName, timezoneOffset);
 		const messages = buildConversationMessages(conversation, input);
 

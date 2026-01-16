@@ -18,7 +18,8 @@
 	// Edit mode
 	let editing = $state(false);
 	let formName = $state('');
-	let formBirthday = $state('');
+	let formBirthdayMonth = $state('');
+	let formBirthdayDay = $state('');
 	let formNotes = $state('');
 	let formCategoryId = $state('');
 	let saving = $state(false);
@@ -105,7 +106,22 @@
 	function startEditing() {
 		if (!contact) return;
 		formName = contact.name;
-		formBirthday = contact.birthday || '';
+		// Parse birthday (MM-DD format) into month and day
+		if (contact.birthday) {
+			const parts = contact.birthday.split('-');
+			if (parts.length === 2) {
+				// New MM-DD format
+				formBirthdayMonth = parts[0];
+				formBirthdayDay = parts[1];
+			} else if (parts.length === 3) {
+				// Old YYYY-MM-DD format - extract month and day
+				formBirthdayMonth = parts[1];
+				formBirthdayDay = parts[2];
+			}
+		} else {
+			formBirthdayMonth = '';
+			formBirthdayDay = '';
+		}
 		formNotes = contact.notes || '';
 		formCategoryId = contact.category_id || '';
 		editing = true;
@@ -124,11 +140,16 @@
 		saving = true;
 		error = '';
 
+		// Combine month and day into MM-DD format
+		const birthday = (formBirthdayMonth && formBirthdayDay)
+			? `${formBirthdayMonth}-${formBirthdayDay}`
+			: null;
+
 		const { error: err } = await supabase
 			.from('contacts')
 			.update({
 				name: formName.trim(),
-				birthday: formBirthday || null,
+				birthday: birthday,
 				notes: formNotes.trim() || null,
 				category_id: formCategoryId || null
 			})
@@ -292,7 +313,20 @@
 
 	function formatBirthday(dateStr: string | null): string {
 		if (!dateStr) return '';
-		const date = new Date(dateStr + 'T00:00:00');
+		const parts = dateStr.split('-');
+		let month: number, day: number;
+		if (parts.length === 2) {
+			// New MM-DD format
+			month = parseInt(parts[0]) - 1;
+			day = parseInt(parts[1]);
+		} else if (parts.length === 3) {
+			// Old YYYY-MM-DD format
+			month = parseInt(parts[1]) - 1;
+			day = parseInt(parts[2]);
+		} else {
+			return '';
+		}
+		const date = new Date(2000, month, day); // Use arbitrary year for formatting
 		return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 	}
 
@@ -365,9 +399,9 @@
 	}
 </script>
 
-<div class="container mx-auto px-4 py-6 sm:py-8 max-w-2xl">
+<div class="container mx-auto px-5 py-8 sm:py-10 max-w-2xl">
 	<!-- Back button -->
-	<a href="/contacts" class="text-green-600 hover:text-green-800 mb-4 inline-flex items-center gap-1 text-sm">
+	<a href="/contacts" class="text-green-600 hover:text-green-800 mb-6 inline-flex items-center gap-1 text-sm">
 		<span>←</span> Back to Contacts
 	</a>
 
@@ -413,12 +447,37 @@
 
 				<div>
 					<label for="birthday" class="block text-sm font-medium text-gray-700 mb-1">Birthday</label>
-					<input
-						id="birthday"
-						type="date"
-						bind:value={formBirthday}
-						class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
-					/>
+					<div class="flex gap-2">
+						<select
+							id="birthday-month"
+							bind:value={formBirthdayMonth}
+							class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+						>
+							<option value="">Month</option>
+							<option value="01">January</option>
+							<option value="02">February</option>
+							<option value="03">March</option>
+							<option value="04">April</option>
+							<option value="05">May</option>
+							<option value="06">June</option>
+							<option value="07">July</option>
+							<option value="08">August</option>
+							<option value="09">September</option>
+							<option value="10">October</option>
+							<option value="11">November</option>
+							<option value="12">December</option>
+						</select>
+						<select
+							id="birthday-day"
+							bind:value={formBirthdayDay}
+							class="w-20 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+						>
+							<option value="">Day</option>
+							{#each Array.from({length: 31}, (_, i) => String(i + 1).padStart(2, '0')) as day}
+								<option value={day}>{parseInt(day)}</option>
+							{/each}
+						</select>
+					</div>
 				</div>
 
 				<div>
@@ -501,9 +560,9 @@
 					</button>
 				</div>
 
-				<div class="space-y-2 sm:space-y-3">
+				<div class="space-y-3">
 					{#each upcomingInteractions as interaction}
-						<div class="flex items-start gap-3 p-3 bg-white/70 backdrop-blur-sm rounded-lg border border-blue-100">
+						<div class="flex items-start gap-4 p-4 bg-white/70 backdrop-blur-sm rounded-lg border border-blue-100">
 							<span class="text-lg sm:text-xl">{interactionIcons[interaction.type] || '📝'}</span>
 							<div class="flex-1 min-w-0">
 								<div class="flex flex-wrap items-center gap-2">
@@ -561,9 +620,9 @@
 			{#if pastInteractions.length === 0}
 				<p class="text-gray-500 text-center py-8">No past interactions yet</p>
 			{:else}
-				<div class="space-y-2 sm:space-y-3">
+				<div class="space-y-3">
 					{#each pastInteractions as interaction}
-						<div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+						<div class="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
 							<span class="text-lg sm:text-xl opacity-70">{interactionIcons[interaction.type] || '📝'}</span>
 							<div class="flex-1 min-w-0">
 								<div class="flex flex-wrap items-center gap-2">

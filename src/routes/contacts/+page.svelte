@@ -24,7 +24,8 @@
 	// Form state for adding contacts
 	let showForm = $state(false);
 	let formName = $state('');
-	let formBirthday = $state('');
+	let formBirthdayMonth = $state('');
+	let formBirthdayDay = $state('');
 	let formNotes = $state('');
 	let formCategoryId = $state('');
 	let saving = $state(false);
@@ -32,6 +33,7 @@
 	// Sort and filter state
 	let sortBy = $state<'overdue' | 'name' | 'category' | 'recent'>('overdue');
 	let filterCategory = $state('');
+	let groupBy = $state<'none' | 'category'>('none');
 
 	onMount(async () => {
 		await Promise.all([loadContacts(), loadCategories()]);
@@ -84,7 +86,8 @@
 
 	function openAddForm() {
 		formName = '';
-		formBirthday = '';
+		formBirthdayMonth = '';
+		formBirthdayDay = '';
 		formNotes = '';
 		formCategoryId = categories[0]?.id || '';
 		showForm = true;
@@ -103,9 +106,14 @@
 		saving = true;
 		error = '';
 
+		// Combine month and day into MM-DD format
+		const birthday = (formBirthdayMonth && formBirthdayDay)
+			? `${formBirthdayMonth}-${formBirthdayDay}`
+			: null;
+
 		const { error: err } = await supabase.from('contacts').insert({
 			name: formName.trim(),
-			birthday: formBirthday || null,
+			birthday: birthday,
 			notes: formNotes.trim() || null,
 			category_id: formCategoryId || null,
 			user_id: null
@@ -145,6 +153,10 @@
 		filterCategory = value;
 	}
 
+	function handleGroupByChange(value: 'none' | 'category') {
+		groupBy = value;
+	}
+
 	// Computed: filtered and sorted contacts
 	let filteredContacts = $derived(
 		contacts
@@ -174,10 +186,48 @@
 				}
 			})
 	);
+
+	// Computed: contacts grouped by category
+	let groupedContacts = $derived(() => {
+		if (groupBy !== 'category') return null;
+
+		const groups: Map<string, typeof filteredContacts> = new Map();
+		const uncategorized: typeof filteredContacts = [];
+
+		for (const contact of filteredContacts) {
+			if (contact.category) {
+				const key = contact.category.id;
+				if (!groups.has(key)) {
+					groups.set(key, []);
+				}
+				groups.get(key)!.push(contact);
+			} else {
+				uncategorized.push(contact);
+			}
+		}
+
+		// Sort groups by category name
+		const sortedGroups = Array.from(groups.entries())
+			.map(([id, contacts]) => ({
+				category: contacts[0].category!,
+				contacts
+			}))
+			.sort((a, b) => a.category.name.localeCompare(b.category.name));
+
+		// Add uncategorized at the end if any
+		if (uncategorized.length > 0) {
+			sortedGroups.push({
+				category: { id: '', name: 'Uncategorized', cadence_days: 30, user_id: null, created_at: '' },
+				contacts: uncategorized
+			});
+		}
+
+		return sortedGroups;
+	});
 </script>
 
-<div class="container mx-auto px-4 py-6 sm:py-8 max-w-2xl">
-	<div class="flex justify-between items-center mb-6">
+<div class="container mx-auto px-5 py-8 sm:py-10 max-w-2xl">
+	<div class="flex justify-between items-center mb-8">
 		<h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Contacts</h1>
 		<button
 			onclick={openAddForm}
@@ -194,13 +244,15 @@
 	{/if}
 
 	<!-- Sort & Filter Bar -->
-	<div class="mb-4">
+	<div class="mb-6">
 		<SortFilterBar
 			{categories}
 			{sortBy}
 			{filterCategory}
+			{groupBy}
 			onSortChange={handleSortChange}
 			onFilterChange={handleFilterChange}
+			onGroupByChange={handleGroupByChange}
 		/>
 	</div>
 
@@ -220,14 +272,51 @@
 				</button>
 			{/if}
 		</div>
+	{:else if groupBy === 'category' && groupedContacts()}
+		<div class="space-y-6">
+			{#each groupedContacts()! as group}
+				<div>
+					<h2 class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3 px-1">
+						{group.category.name}
+						<span class="text-gray-400 font-normal">({group.contacts.length})</span>
+					</h2>
+					<div class="space-y-3">
+						{#each group.contacts as contact}
+							{@const health = calculatePlantHealth(contact.daysSinceVal, contact.cadence)}
+							{@const status = getStatusText(contact.daysSinceVal, contact.cadence)}
+							<a
+								href="/contacts/{contact.id}"
+								class="group flex items-center gap-4 bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+							>
+								<PlantIcon {health} size="md" />
+								<div class="flex-1 min-w-0">
+									<h3 class="font-medium text-gray-900 truncate group-hover:text-green-600 group-hover:underline transition-colors">{contact.name}</h3>
+									<span class="text-sm text-gray-500">{status}</span>
+								</div>
+								<button
+									onclick={(e) => deleteContact(e, contact.id, contact.name)}
+									class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-600 p-1 rounded transition-all"
+									title="Delete contact"
+								>
+									<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+										<path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+									</svg>
+								</button>
+								<span class="text-gray-400">→</span>
+							</a>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		</div>
 	{:else}
-		<div class="space-y-2">
+		<div class="space-y-3">
 			{#each filteredContacts as contact}
 				{@const health = calculatePlantHealth(contact.daysSinceVal, contact.cadence)}
 				{@const status = getStatusText(contact.daysSinceVal, contact.cadence)}
 				<a
 					href="/contacts/{contact.id}"
-					class="group flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition-shadow"
+					class="group flex items-center gap-4 bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
 				>
 					<PlantIcon {health} size="md" />
 					<div class="flex-1 min-w-0">
@@ -294,12 +383,37 @@
 						<label for="birthday" class="block text-sm font-medium text-gray-700 mb-1">
 							Birthday
 						</label>
-						<input
-							id="birthday"
-							type="date"
-							bind:value={formBirthday}
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
-						/>
+						<div class="flex gap-2">
+							<select
+								id="birthday-month"
+								bind:value={formBirthdayMonth}
+								class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							>
+								<option value="">Month</option>
+								<option value="01">January</option>
+								<option value="02">February</option>
+								<option value="03">March</option>
+								<option value="04">April</option>
+								<option value="05">May</option>
+								<option value="06">June</option>
+								<option value="07">July</option>
+								<option value="08">August</option>
+								<option value="09">September</option>
+								<option value="10">October</option>
+								<option value="11">November</option>
+								<option value="12">December</option>
+							</select>
+							<select
+								id="birthday-day"
+								bind:value={formBirthdayDay}
+								class="w-20 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							>
+								<option value="">Day</option>
+								{#each Array.from({length: 31}, (_, i) => String(i + 1).padStart(2, '0')) as day}
+									<option value={day}>{parseInt(day)}</option>
+								{/each}
+							</select>
+						</div>
 					</div>
 
 					<div>

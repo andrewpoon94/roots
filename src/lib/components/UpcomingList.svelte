@@ -53,41 +53,41 @@
 	}
 </script>
 
-<section class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 sm:p-6 shadow-sm">
-	<div class="flex justify-between items-center mb-4">
-		<h2 class="text-lg font-bold text-blue-900 flex items-center gap-2">
-			<span class="text-xl">📅</span> Coming Up
+<section class="bg-gradient-to-br from-lavender-light to-lavender/20 border border-lavender/30 rounded-xl p-3 sm:p-4 shadow-sm">
+	<div class="flex justify-between items-center mb-3">
+		<h2 class="text-base font-semibold text-lavender-dark flex items-center gap-2">
+			<span class="text-lg">📅</span> Coming Up
 		</h2>
 		{#if showViewAll}
 			<a
 				href="/calendar"
-				class="text-sm text-blue-600 hover:text-blue-700"
+				class="text-xs text-lavender-dark hover:text-lavender transition-gentle"
 			>
 				View all →
 			</a>
 		{/if}
 	</div>
 	{#if interactions.length === 0}
-		<div class="bg-white/70 backdrop-blur-sm rounded-lg p-4 text-center text-gray-500">
+		<div class="bg-white/60 backdrop-blur-sm rounded-lg p-3 text-center text-soft-gray text-sm">
 			No upcoming interactions scheduled.
 		</div>
 	{:else}
-		<div class="space-y-2 sm:space-y-3">
+		<div class="space-y-2">
 			{#each interactions as interaction}
 				<a
 					href="/contacts/{interaction.contacts?.[0]?.id || ''}"
-					class="flex items-start gap-3 p-3 bg-white/70 backdrop-blur-sm rounded-lg border border-blue-100 hover:bg-white/90 transition-colors block"
+					class="flex items-start gap-2.5 p-2.5 bg-white/60 backdrop-blur-sm rounded-lg border border-lavender/20 hover:bg-white/80 transition-gentle block"
 				>
-					<span class="text-lg sm:text-xl">{getTypeIcon(interaction.type)}</span>
+					<span class="text-base">{getTypeIcon(interaction.type)}</span>
 					<div class="flex-1 min-w-0">
-						<div class="flex flex-wrap items-center gap-2">
-							<span class="font-medium text-gray-900 truncate">{formatContactNames(interaction.contacts)}</span>
-							<span class="bg-blue-100 text-blue-700 text-xs font-medium px-2 py-0.5 rounded-full">
+						<div class="flex flex-wrap items-center gap-1.5">
+							<span class="font-medium text-sm text-charcoal truncate">{formatContactNames(interaction.contacts)}</span>
+							<span class="bg-lavender/30 text-lavender-dark text-[10px] font-medium px-1.5 py-0.5 rounded-full">
 								{interaction.scheduled_for ? formatDate(interaction.scheduled_for) : 'No time set'}
 							</span>
 						</div>
 						{#if interaction.location}
-							<p class="text-gray-600 text-xs sm:text-sm">📍 {interaction.location}</p>
+							<p class="text-soft-gray text-xs">📍 {interaction.location}</p>
 						{/if}
 					</div>
 				</a>

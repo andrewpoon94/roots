@@ -276,22 +276,22 @@
 	});
 </script>
 
-<div class="container mx-auto px-4 py-6 max-w-2xl">
+<div class="container mx-auto px-4 py-4 max-w-2xl">
 	<!-- Magic Input -->
-	<div class="mb-6">
+	<div class="mb-5">
 		<MagicInput onParsed={handleParsed} disabled={showConversation} />
 	</div>
 
 	<!-- Success Message -->
 	{#if successMessage}
-		<div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+		<div class="mb-4 p-2.5 bg-sage-light border border-sage/30 rounded-xl text-sage-dark text-sm">
 			{successMessage}
 		</div>
 	{/if}
 
 	<!-- Conversation Card -->
 	{#if showConversation}
-		<div class="mb-6">
+		<div class="mb-5">
 			<ConversationCard
 				messages={conversationMessages}
 				{pendingOperations}
@@ -306,10 +306,10 @@
 	{/if}
 
 	{#if isLoading}
-		<div class="text-center py-8 text-gray-500">Loading...</div>
+		<div class="text-center py-8 text-soft-gray">Loading...</div>
 	{:else}
 		<!-- Nurture Soon -->
-		<div class="mb-8">
+		<div class="mb-5">
 			<NurtureList {contacts} maxItems={5} showViewAll={true} />
 		</div>
 

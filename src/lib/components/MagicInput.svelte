@@ -73,12 +73,12 @@
 			onkeydown={handleKeydown}
 			{placeholder}
 			disabled={isLoading || disabled}
-			class="w-full px-4 py-3 pr-12 text-lg border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none disabled:bg-gray-50 disabled:cursor-not-allowed"
+			class="w-full px-5 py-4 pr-14 text-base border-2 border-sage/40 rounded-2xl bg-white shadow-sm focus:border-sage focus:shadow-md focus:outline-none disabled:bg-gray-50 disabled:cursor-not-allowed transition-gentle placeholder:text-soft-gray/60"
 		/>
 		<button
 			onclick={handleSubmit}
 			disabled={isLoading || disabled || !input.trim()}
-			class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-green-600 hover:text-green-700 disabled:text-gray-300 disabled:cursor-not-allowed"
+			class="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-sage hover:text-sage-dark disabled:text-gray-300 disabled:cursor-not-allowed transition-gentle"
 			aria-label="Submit"
 		>
 			{#if isLoading}
@@ -94,6 +94,6 @@
 		</button>
 	</div>
 	{#if error}
-		<p class="mt-2 text-sm text-red-600">{error}</p>
+		<p class="mt-2 text-xs text-blush-dark">{error}</p>
 	{/if}
 </div>

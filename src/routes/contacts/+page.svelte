@@ -226,25 +226,25 @@
 	});
 </script>
 
-<div class="container mx-auto px-5 py-8 sm:py-10 max-w-2xl">
-	<div class="flex justify-between items-center mb-8">
-		<h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Contacts</h1>
+<div class="container mx-auto px-4 py-6 max-w-2xl">
+	<div class="flex justify-between items-center mb-5">
+		<h1 class="text-xl font-bold text-charcoal">Contacts</h1>
 		<button
 			onclick={openAddForm}
-			class="bg-green-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm sm:text-base"
+			class="bg-sage text-white px-3 py-1.5 rounded-lg hover:bg-sage-dark transition-gentle text-sm"
 		>
 			+ Add New
 		</button>
 	</div>
 
 	{#if error}
-		<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+		<div class="bg-blush-light border border-blush/30 text-blush-dark px-3 py-2.5 rounded-lg mb-4 text-sm">
 			{error}
 		</div>
 	{/if}
 
 	<!-- Sort & Filter Bar -->
-	<div class="mb-6">
+	<div class="mb-4">
 		<SortFilterBar
 			{categories}
 			{sortBy}
@@ -257,52 +257,52 @@
 	</div>
 
 	{#if loading}
-		<div class="text-gray-500 text-center py-8">Loading contacts...</div>
+		<div class="text-soft-gray text-center py-8 text-sm">Loading contacts...</div>
 	{:else if filteredContacts.length === 0}
-		<div class="text-center py-12">
-			<p class="text-gray-500 mb-4">
+		<div class="text-center py-10">
+			<p class="text-soft-gray mb-4 text-sm">
 				{contacts.length === 0 ? 'No contacts yet.' : 'No contacts match your filter.'}
 			</p>
 			{#if contacts.length === 0}
 				<button
 					onclick={openAddForm}
-					class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+					class="bg-sage text-white px-5 py-2 rounded-lg hover:bg-sage-dark transition-gentle text-sm"
 				>
 					Add Your First Contact
 				</button>
 			{/if}
 		</div>
 	{:else if groupBy === 'category' && groupedContacts()}
-		<div class="space-y-6">
+		<div class="space-y-5">
 			{#each groupedContacts()! as group}
 				<div>
-					<h2 class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3 px-1">
+					<h2 class="text-xs font-semibold text-soft-gray uppercase tracking-wide mb-2.5 px-1">
 						{group.category.name}
-						<span class="text-gray-400 font-normal">({group.contacts.length})</span>
+						<span class="text-soft-gray/60 font-normal">({group.contacts.length})</span>
 					</h2>
-					<div class="space-y-3">
+					<div class="space-y-2">
 						{#each group.contacts as contact}
 							{@const health = calculatePlantHealth(contact.daysSinceVal, contact.cadence)}
 							{@const status = getStatusText(contact.daysSinceVal, contact.cadence)}
 							<a
 								href="/contacts/{contact.id}"
-								class="group flex items-center gap-4 bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+								class="group flex items-center gap-3 bg-white border border-sage-light/50 rounded-xl p-3 shadow-sm hover:shadow-md transition-gentle"
 							>
 								<PlantIcon {health} size="md" />
 								<div class="flex-1 min-w-0">
-									<h3 class="font-medium text-gray-900 truncate group-hover:text-green-600 group-hover:underline transition-colors">{contact.name}</h3>
-									<span class="text-sm text-gray-500">{status}</span>
+									<h3 class="font-medium text-sm text-charcoal truncate group-hover:text-sage-dark transition-gentle">{contact.name}</h3>
+									<span class="text-xs text-soft-gray">{status}</span>
 								</div>
 								<button
 									onclick={(e) => deleteContact(e, contact.id, contact.name)}
-									class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-600 p-1 rounded transition-all"
+									class="opacity-0 group-hover:opacity-100 text-soft-gray hover:text-blush-dark p-1 rounded transition-gentle"
 									title="Delete contact"
 								>
-									<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+									<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
 										<path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
 									</svg>
 								</button>
-								<span class="text-gray-400">→</span>
+								<span class="text-soft-gray/50 text-sm">→</span>
 							</a>
 						{/each}
 					</div>
@@ -310,36 +310,36 @@
 			{/each}
 		</div>
 	{:else}
-		<div class="space-y-3">
+		<div class="space-y-2">
 			{#each filteredContacts as contact}
 				{@const health = calculatePlantHealth(contact.daysSinceVal, contact.cadence)}
 				{@const status = getStatusText(contact.daysSinceVal, contact.cadence)}
 				<a
 					href="/contacts/{contact.id}"
-					class="group flex items-center gap-4 bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+					class="group flex items-center gap-3 bg-white border border-sage-light/50 rounded-xl p-3 shadow-sm hover:shadow-md transition-gentle"
 				>
 					<PlantIcon {health} size="md" />
 					<div class="flex-1 min-w-0">
-						<h3 class="font-medium text-gray-900 truncate group-hover:text-green-600 group-hover:underline transition-colors">{contact.name}</h3>
-						<div class="flex flex-wrap items-center gap-2 text-sm">
+						<h3 class="font-medium text-sm text-charcoal truncate group-hover:text-sage-dark transition-gentle">{contact.name}</h3>
+						<div class="flex flex-wrap items-center gap-1.5 text-xs">
 							{#if contact.category}
-								<span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs">
+								<span class="bg-sage-light/50 text-sage-dark px-1.5 py-0.5 rounded text-[10px]">
 									{contact.category.name}
 								</span>
 							{/if}
-							<span class="text-gray-500">{status}</span>
+							<span class="text-soft-gray">{status}</span>
 						</div>
 					</div>
 					<button
 					onclick={(e) => deleteContact(e, contact.id, contact.name)}
-					class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-600 p-1 rounded transition-all"
+					class="opacity-0 group-hover:opacity-100 text-soft-gray hover:text-blush-dark p-1 rounded transition-gentle"
 					title="Delete contact"
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
 						<path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
 					</svg>
 				</button>
-				<span class="text-gray-400">→</span>
+				<span class="text-soft-gray/50 text-sm">→</span>
 				</a>
 			{/each}
 		</div>
@@ -347,30 +347,30 @@
 
 	<!-- Add Contact Modal -->
 	{#if showForm}
-		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
-				<h2 class="text-xl font-bold text-gray-900 mb-4">New Contact</h2>
+		<div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
+				<h2 class="text-lg font-bold text-charcoal mb-4">New Contact</h2>
 
-				<div class="space-y-4">
+				<div class="space-y-3">
 					<div>
-						<label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+						<label for="name" class="block text-xs font-medium text-soft-gray mb-1">Name *</label>
 						<input
 							id="name"
 							type="text"
 							bind:value={formName}
 							placeholder="e.g., Sarah Chen"
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 
 					<div>
-						<label for="category" class="block text-sm font-medium text-gray-700 mb-1">
+						<label for="category" class="block text-xs font-medium text-soft-gray mb-1">
 							Category
 						</label>
 						<select
 							id="category"
 							bind:value={formCategoryId}
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						>
 							<option value="">No category</option>
 							{#each categories as cat}
@@ -380,14 +380,14 @@
 					</div>
 
 					<div>
-						<label for="birthday" class="block text-sm font-medium text-gray-700 mb-1">
+						<label for="birthday" class="block text-xs font-medium text-soft-gray mb-1">
 							Birthday
 						</label>
 						<div class="flex gap-2">
 							<select
 								id="birthday-month"
 								bind:value={formBirthdayMonth}
-								class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+								class="flex-1 border border-sage-light rounded-lg px-2.5 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 							>
 								<option value="">Month</option>
 								<option value="01">January</option>
@@ -406,7 +406,7 @@
 							<select
 								id="birthday-day"
 								bind:value={formBirthdayDay}
-								class="w-20 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+								class="w-20 border border-sage-light rounded-lg px-2.5 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 							>
 								<option value="">Day</option>
 								{#each Array.from({length: 31}, (_, i) => String(i + 1).padStart(2, '0')) as day}
@@ -417,28 +417,28 @@
 					</div>
 
 					<div>
-						<label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+						<label for="notes" class="block text-xs font-medium text-soft-gray mb-1">Notes</label>
 						<textarea
 							id="notes"
 							bind:value={formNotes}
 							rows="3"
 							placeholder="Any notes about this person..."
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						></textarea>
 					</div>
 				</div>
 
-				<div class="flex gap-3 mt-6">
+				<div class="flex gap-2.5 mt-5">
 					<button
 						onclick={closeForm}
-						class="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+						class="flex-1 border border-sage-light text-soft-gray px-3 py-2 rounded-lg hover:bg-sage-light/30 transition-gentle text-sm"
 					>
 						Cancel
 					</button>
 					<button
 						onclick={saveContact}
 						disabled={saving}
-						class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+						class="flex-1 bg-sage text-white px-3 py-2 rounded-lg hover:bg-sage-dark transition-gentle disabled:opacity-50 text-sm"
 					>
 						{saving ? 'Saving...' : 'Save'}
 					</button>

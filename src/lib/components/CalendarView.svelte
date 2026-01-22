@@ -155,44 +155,44 @@
 	}
 </script>
 
-<div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+<div class="bg-white rounded-xl border border-sage-light/50 overflow-hidden shadow-sm">
 	<!-- Calendar Header -->
-	<div class="flex items-center justify-between p-4 border-b border-gray-200">
+	<div class="flex items-center justify-between p-3 border-b border-sage-light/30">
 		<button
 			onclick={prevMonth}
-			class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+			class="p-1.5 hover:bg-sage-light/30 rounded-lg transition-gentle"
 			aria-label="Previous month"
 		>
-			<svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<svg class="w-4 h-4 text-soft-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
 			</svg>
 		</button>
-		<div class="flex items-center gap-3">
-			<h2 class="text-lg font-semibold text-gray-900">
+		<div class="flex items-center gap-2.5">
+			<h2 class="text-sm font-semibold text-charcoal">
 				{MONTHS[currentMonth]} {currentYear}
 			</h2>
 			<button
 				onclick={goToToday}
-				class="text-xs text-green-600 hover:text-green-700 px-2 py-1 border border-green-200 rounded hover:bg-green-50 transition-colors"
+				class="text-[10px] text-sage hover:text-sage-dark px-1.5 py-0.5 border border-sage-light rounded hover:bg-sage-light/30 transition-gentle"
 			>
 				Today
 			</button>
 		</div>
 		<button
 			onclick={nextMonth}
-			class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+			class="p-1.5 hover:bg-sage-light/30 rounded-lg transition-gentle"
 			aria-label="Next month"
 		>
-			<svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<svg class="w-4 h-4 text-soft-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
 			</svg>
 		</button>
 	</div>
 
 	<!-- Day Headers -->
-	<div class="grid grid-cols-7 border-b border-gray-200">
+	<div class="grid grid-cols-7 border-b border-sage-light/30">
 		{#each DAYS as day}
-			<div class="py-2 text-center text-xs font-medium text-gray-500 uppercase">
+			<div class="py-1.5 text-center text-[10px] font-medium text-soft-gray uppercase">
 				{day}
 			</div>
 		{/each}
@@ -204,27 +204,26 @@
 			{@const events = day ? eventsMap.get(day.toString()) || [] : []}
 			{@const hasEvents = events.length > 0}
 			<div
-				class="min-h-[80px] sm:min-h-[100px] border-b border-r border-gray-100 p-1 {index % 7 === 0 ? 'border-l-0' : ''}"
-				class:bg-gray-50={day === null}
+				class="min-h-[70px] sm:min-h-[85px] border-b border-r border-sage-light/20 p-0.5 {index % 7 === 0 ? 'border-l-0' : ''} {day === null ? 'bg-cream/30' : ''}"
 			>
 				{#if day !== null}
 					<div class="flex flex-col h-full">
 						<span
-							class="inline-flex items-center justify-center w-6 h-6 text-sm rounded-full {isToday(day)
-								? 'bg-green-600 text-white font-medium'
-								: 'text-gray-700'}"
+							class="inline-flex items-center justify-center w-5 h-5 text-xs rounded-full {isToday(day)
+								? 'bg-sage text-white font-medium'
+								: 'text-charcoal'}"
 						>
 							{day}
 						</span>
-						<div class="flex-1 mt-1 space-y-1 overflow-hidden">
+						<div class="flex-1 mt-0.5 space-y-0.5 overflow-hidden">
 							{#each events.slice(0, 2) as event}
 								<a
 									href="/contacts/{event.contactIds[0] || ''}"
-									class="block text-xs truncate rounded px-1 py-0.5 transition-colors {event.type === 'birthday'
-										? 'bg-pink-100 text-pink-700 hover:bg-pink-200'
+									class="block text-[10px] truncate rounded px-0.5 py-0.5 transition-gentle {event.type === 'birthday'
+										? 'bg-blush-light text-blush-dark hover:bg-blush/30'
 										: event.subtype === 'past'
-											? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-											: 'bg-green-100 text-green-700 hover:bg-green-200'}"
+											? 'bg-lavender-light text-lavender-dark hover:bg-lavender/30'
+											: 'bg-sage-light text-sage-dark hover:bg-sage/30'}"
 								>
 									{#if event.type === 'birthday'}
 										🎂
@@ -238,7 +237,7 @@
 								</a>
 							{/each}
 							{#if events.length > 2}
-								<span class="text-xs text-gray-500 px-1">+{events.length - 2} more</span>
+								<span class="text-[10px] text-soft-gray px-0.5">+{events.length - 2} more</span>
 							{/if}
 						</div>
 					</div>
@@ -248,15 +247,15 @@
 	</div>
 
 	<!-- Legend -->
-	<div class="p-3 border-t border-gray-200 flex flex-wrap gap-4 text-xs text-gray-600">
+	<div class="p-2.5 border-t border-sage-light/30 flex flex-wrap gap-3 text-[10px] text-soft-gray">
 		<span class="flex items-center gap-1">
-			<span class="w-3 h-3 rounded bg-green-100"></span> Scheduled
+			<span class="w-2.5 h-2.5 rounded bg-sage-light"></span> Scheduled
 		</span>
 		<span class="flex items-center gap-1">
-			<span class="w-3 h-3 rounded bg-blue-100"></span> Past
+			<span class="w-2.5 h-2.5 rounded bg-lavender-light"></span> Past
 		</span>
 		<span class="flex items-center gap-1">
-			<span class="w-3 h-3 rounded bg-pink-100"></span> Birthdays
+			<span class="w-2.5 h-2.5 rounded bg-blush-light"></span> Birthdays
 		</span>
 	</div>
 </div>

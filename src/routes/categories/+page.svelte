@@ -125,57 +125,57 @@
 	}
 </script>
 
-<div class="container mx-auto px-4 py-6 sm:py-8 max-w-2xl">
-	<div class="flex justify-between items-center mb-6">
-		<h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Categories</h1>
+<div class="container mx-auto px-4 py-4 max-w-2xl">
+	<div class="flex justify-between items-center mb-5">
+		<h1 class="text-xl font-bold text-charcoal">Categories</h1>
 		<button
 			onclick={openAddForm}
-			class="bg-green-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm sm:text-base"
+			class="bg-sage text-white px-3 py-1.5 rounded-lg hover:bg-sage-dark transition-gentle text-sm"
 		>
 			+ Add New
 		</button>
 	</div>
 
 	{#if error}
-		<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+		<div class="bg-blush-light border border-blush/30 text-blush-dark px-3 py-2.5 rounded-lg mb-4 text-sm">
 			{error}
 		</div>
 	{/if}
 
 	{#if loading}
-		<div class="text-gray-500 text-center py-8">Loading categories...</div>
+		<div class="text-soft-gray text-center py-8 text-sm">Loading categories...</div>
 	{:else if categories.length === 0}
-		<div class="text-center py-12">
-			<p class="text-gray-500 mb-4">No categories yet.</p>
+		<div class="text-center py-10">
+			<p class="text-soft-gray mb-4 text-sm">No categories yet.</p>
 			<button
 				onclick={seedDefaults}
-				class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+				class="bg-lavender text-white px-5 py-2 rounded-lg hover:bg-lavender-dark transition-gentle text-sm"
 			>
 				Add Default Categories
 			</button>
 		</div>
 	{:else}
-		<div class="space-y-2 sm:space-y-3">
+		<div class="space-y-2">
 			{#each categories as category}
 				<div
-					class="flex items-center justify-between bg-white border border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm"
+					class="flex items-center justify-between bg-white border border-sage-light/50 rounded-xl p-3 shadow-sm"
 				>
 					<div class="min-w-0 flex-1">
-						<h3 class="font-medium text-gray-900 truncate">{category.name}</h3>
-						<p class="text-sm text-gray-500">
+						<h3 class="font-medium text-sm text-charcoal truncate">{category.name}</h3>
+						<p class="text-xs text-soft-gray">
 							Every {category.cadence_days} day{category.cadence_days !== 1 ? 's' : ''}
 						</p>
 					</div>
-					<div class="flex gap-1 sm:gap-2 ml-2">
+					<div class="flex gap-1 ml-2">
 						<button
 							onclick={() => openEditForm(category)}
-							class="text-blue-600 hover:text-blue-800 px-2 sm:px-3 py-1 text-sm"
+							class="text-lavender hover:text-lavender-dark px-2 py-1 text-xs transition-gentle"
 						>
 							Edit
 						</button>
 						<button
 							onclick={() => deleteCategory(category.id)}
-							class="text-red-600 hover:text-red-800 px-2 sm:px-3 py-1 text-sm"
+							class="text-blush hover:text-blush-dark px-2 py-1 text-xs transition-gentle"
 						>
 							Delete
 						</button>
@@ -187,15 +187,15 @@
 
 	<!-- Add/Edit Modal -->
 	{#if showForm}
-		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
-				<h2 class="text-xl font-bold text-gray-900 mb-4">
+		<div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
+				<h2 class="text-lg font-bold text-charcoal mb-4">
 					{editingId ? 'Edit Category' : 'New Category'}
 				</h2>
 
-				<div class="space-y-4">
+				<div class="space-y-3">
 					<div>
-						<label for="name" class="block text-sm font-medium text-gray-700 mb-1">
+						<label for="name" class="block text-xs font-medium text-soft-gray mb-1">
 							Category Name
 						</label>
 						<input
@@ -203,12 +203,12 @@
 							type="text"
 							bind:value={formName}
 							placeholder="e.g., Close Friends"
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 
 					<div>
-						<label for="cadence" class="block text-sm font-medium text-gray-700 mb-1">
+						<label for="cadence" class="block text-xs font-medium text-soft-gray mb-1">
 							Check-in Every (days)
 						</label>
 						<input
@@ -217,25 +217,25 @@
 							bind:value={formCadence}
 							min="1"
 							max="365"
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
-						<p class="text-sm text-gray-500 mt-1">
+						<p class="text-[10px] text-soft-gray mt-1">
 							How often you want to reach out to contacts in this category
 						</p>
 					</div>
 				</div>
 
-				<div class="flex gap-3 mt-6">
+				<div class="flex gap-2.5 mt-5">
 					<button
 						onclick={closeForm}
-						class="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+						class="flex-1 border border-sage-light text-soft-gray px-3 py-2 rounded-lg hover:bg-sage-light/30 transition-gentle text-sm"
 					>
 						Cancel
 					</button>
 					<button
 						onclick={saveCategory}
 						disabled={saving}
-						class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+						class="flex-1 bg-sage text-white px-3 py-2 rounded-lg hover:bg-sage-dark transition-gentle disabled:opacity-50 text-sm"
 					>
 						{saving ? 'Saving...' : 'Save'}
 					</button>

@@ -70,34 +70,34 @@
 	}
 </script>
 
-<div class="container mx-auto px-4 py-6 sm:py-8 max-w-4xl">
-	<h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">Calendar</h1>
+<div class="container mx-auto px-4 py-4 max-w-4xl">
+	<h1 class="text-xl font-bold text-charcoal mb-5">Calendar</h1>
 
 	{#if isLoading}
-		<div class="text-center py-8 text-gray-500">Loading...</div>
+		<div class="text-center py-8 text-soft-gray text-sm">Loading...</div>
 	{:else}
-		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+		<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 			<!-- Calendar View -->
 			<div class="lg:col-span-2">
 				<CalendarView {scheduledInteractions} {contacts} />
 			</div>
 
 			<!-- Sidebar -->
-			<div class="space-y-6">
+			<div class="space-y-5">
 				<!-- Upcoming Interactions -->
 				<UpcomingList interactions={upcomingInteractions} showViewAll={false} />
 
 				<!-- Quick Stats -->
-				<div class="bg-white rounded-xl border border-gray-200 p-4">
-					<h3 class="font-semibold text-gray-900 mb-3">This Month</h3>
-					<div class="space-y-2 text-sm">
+				<div class="bg-white rounded-xl border border-sage-light/50 p-3 shadow-sm">
+					<h3 class="font-semibold text-sm text-charcoal mb-2.5">This Month</h3>
+					<div class="space-y-1.5 text-xs">
 						<div class="flex justify-between">
-							<span class="text-gray-600">Scheduled interactions</span>
-							<span class="font-medium text-gray-900">{monthInteractions.length}</span>
+							<span class="text-soft-gray">Scheduled interactions</span>
+							<span class="font-medium text-charcoal">{monthInteractions.length}</span>
 						</div>
 						<div class="flex justify-between">
-							<span class="text-gray-600">Birthdays</span>
-							<span class="font-medium text-gray-900">{monthBirthdays.length}</span>
+							<span class="text-soft-gray">Birthdays</span>
+							<span class="font-medium text-charcoal">{monthBirthdays.length}</span>
 						</div>
 					</div>
 				</div>

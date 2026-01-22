@@ -399,44 +399,44 @@
 	}
 </script>
 
-<div class="container mx-auto px-5 py-8 sm:py-10 max-w-2xl">
+<div class="container mx-auto px-4 py-6 max-w-2xl">
 	<!-- Back button -->
-	<a href="/contacts" class="text-green-600 hover:text-green-800 mb-6 inline-flex items-center gap-1 text-sm">
+	<a href="/contacts" class="text-sage hover:text-sage-dark mb-5 inline-flex items-center gap-1 text-xs transition-gentle">
 		<span>←</span> Back to Contacts
 	</a>
 
 	{#if error}
-		<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+		<div class="bg-blush-light border border-blush/30 text-blush-dark px-3 py-2.5 rounded-lg mb-4 text-sm">
 			{error}
 		</div>
 	{/if}
 
 	{#if loading}
-		<div class="text-gray-500 text-center py-8">Loading...</div>
+		<div class="text-soft-gray text-center py-8 text-sm">Loading...</div>
 	{:else if !contact}
-		<div class="text-gray-500 text-center py-8">Contact not found</div>
+		<div class="text-soft-gray text-center py-8 text-sm">Contact not found</div>
 	{:else if editing}
 		<!-- Edit Form -->
-		<div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm mb-6">
-			<h2 class="text-xl font-bold text-gray-900 mb-4">Edit Contact</h2>
+		<div class="bg-white border border-sage-light/50 rounded-xl p-4 shadow-sm mb-5">
+			<h2 class="text-lg font-bold text-charcoal mb-4">Edit Contact</h2>
 
-			<div class="space-y-4">
+			<div class="space-y-3">
 				<div>
-					<label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+					<label for="name" class="block text-xs font-medium text-soft-gray mb-1">Name *</label>
 					<input
 						id="name"
 						type="text"
 						bind:value={formName}
-						class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+						class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 					/>
 				</div>
 
 				<div>
-					<label for="category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+					<label for="category" class="block text-xs font-medium text-soft-gray mb-1">Category</label>
 					<select
 						id="category"
 						bind:value={formCategoryId}
-						class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+						class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 					>
 						<option value="">No category</option>
 						{#each categories as cat}
@@ -446,12 +446,12 @@
 				</div>
 
 				<div>
-					<label for="birthday" class="block text-sm font-medium text-gray-700 mb-1">Birthday</label>
+					<label for="birthday" class="block text-xs font-medium text-soft-gray mb-1">Birthday</label>
 					<div class="flex gap-2">
 						<select
 							id="birthday-month"
 							bind:value={formBirthdayMonth}
-							class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="flex-1 border border-sage-light rounded-lg px-2.5 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						>
 							<option value="">Month</option>
 							<option value="01">January</option>
@@ -470,7 +470,7 @@
 						<select
 							id="birthday-day"
 							bind:value={formBirthdayDay}
-							class="w-20 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-20 border border-sage-light rounded-lg px-2.5 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						>
 							<option value="">Day</option>
 							{#each Array.from({length: 31}, (_, i) => String(i + 1).padStart(2, '0')) as day}
@@ -481,27 +481,27 @@
 				</div>
 
 				<div>
-					<label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+					<label for="notes" class="block text-xs font-medium text-soft-gray mb-1">Notes</label>
 					<textarea
 						id="notes"
 						bind:value={formNotes}
-						rows="4"
-						class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+						rows="3"
+						class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 					></textarea>
 				</div>
 			</div>
 
-			<div class="flex gap-3 mt-6">
+			<div class="flex gap-2.5 mt-5">
 				<button
 					onclick={cancelEditing}
-					class="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+					class="flex-1 border border-sage-light text-soft-gray px-3 py-2 rounded-lg hover:bg-sage-light/30 transition-gentle text-sm"
 				>
 					Cancel
 				</button>
 				<button
 					onclick={saveContact}
 					disabled={saving}
-					class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+					class="flex-1 bg-sage text-white px-3 py-2 rounded-lg hover:bg-sage-dark transition-gentle disabled:opacity-50 text-sm"
 				>
 					{saving ? 'Saving...' : 'Save'}
 				</button>
@@ -509,22 +509,22 @@
 
 			<button
 				onclick={deleteContact}
-				class="w-full mt-4 text-red-600 hover:text-red-800 text-sm py-2"
+				class="w-full mt-3 text-blush-dark hover:text-blush text-xs py-2 transition-gentle"
 			>
 				Delete Contact
 			</button>
 		</div>
 	{:else}
 		<!-- View Mode -->
-		<div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm mb-6">
-			<div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-4">
-				<div class="flex items-center gap-3 sm:gap-4">
+		<div class="bg-white border border-sage-light/50 rounded-xl p-4 shadow-sm mb-5">
+			<div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-3">
+				<div class="flex items-center gap-3">
 					<PlantIcon {health} size="lg" />
 					<div>
-						<h1 class="text-xl sm:text-2xl font-bold text-gray-900">{contact.name}</h1>
-						<div class="flex flex-wrap items-center gap-2 text-gray-600 text-sm">
+						<h1 class="text-lg font-bold text-charcoal">{contact.name}</h1>
+						<div class="flex flex-wrap items-center gap-1.5 text-soft-gray text-xs">
 							{#if contact.category}
-								<span class="bg-gray-100 px-2 py-0.5 rounded">{contact.category.name}</span>
+								<span class="bg-sage-light/50 text-sage-dark px-1.5 py-0.5 rounded">{contact.category.name}</span>
 							{/if}
 							{#if contact.birthday}
 								<span>🎂 {formatBirthday(contact.birthday)}</span>
@@ -532,67 +532,67 @@
 						</div>
 					</div>
 				</div>
-				<button onclick={startEditing} class="text-green-600 hover:text-green-800 px-3 py-1 text-sm self-start">
+				<button onclick={startEditing} class="text-sage hover:text-sage-dark px-2.5 py-1 text-xs self-start transition-gentle">
 					Edit
 				</button>
 			</div>
 
 			{#if contact.notes}
-				<div class="border-t border-gray-200 pt-4 mt-4">
-					<h3 class="text-sm font-medium text-gray-500 mb-2">Notes</h3>
-					<p class="text-gray-700 whitespace-pre-wrap text-sm sm:text-base">{contact.notes}</p>
+				<div class="border-t border-sage-light/30 pt-3 mt-3">
+					<h3 class="text-[10px] font-medium text-soft-gray mb-1.5 uppercase tracking-wide">Notes</h3>
+					<p class="text-charcoal whitespace-pre-wrap text-sm">{contact.notes}</p>
 				</div>
 			{/if}
 		</div>
 
 		<!-- Upcoming Interactions -->
 		{#if upcomingInteractions.length > 0}
-			<div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 sm:p-6 shadow-sm mb-6">
-				<div class="flex justify-between items-center mb-4">
-					<h2 class="text-lg font-bold text-blue-900 flex items-center gap-2">
-						<span class="text-xl">📅</span> Upcoming
+			<div class="bg-gradient-to-br from-lavender-light to-lavender/20 border border-lavender/30 rounded-xl p-4 shadow-sm mb-5">
+				<div class="flex justify-between items-center mb-3">
+					<h2 class="text-base font-semibold text-lavender-dark flex items-center gap-2">
+						<span class="text-lg">📅</span> Upcoming
 					</h2>
 					<button
 						onclick={() => openInteractionForm(true)}
-						class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700 transition-colors"
+						class="bg-lavender text-white px-2.5 py-1 rounded-lg text-xs hover:bg-lavender-dark transition-gentle"
 					>
 						+ Schedule
 					</button>
 				</div>
 
-				<div class="space-y-3">
+				<div class="space-y-2">
 					{#each upcomingInteractions as interaction}
-						<div class="flex items-start gap-4 p-4 bg-white/70 backdrop-blur-sm rounded-lg border border-blue-100">
-							<span class="text-lg sm:text-xl">{interactionIcons[interaction.type] || '📝'}</span>
+						<div class="flex items-start gap-3 p-3 bg-white/60 backdrop-blur-sm rounded-lg border border-lavender/20">
+							<span class="text-base">{interactionIcons[interaction.type] || '📝'}</span>
 							<div class="flex-1 min-w-0">
-								<div class="flex flex-wrap items-center gap-2">
-									<span class="font-medium text-gray-900 capitalize">{interaction.type}</span>
+								<div class="flex flex-wrap items-center gap-1.5">
+									<span class="font-medium text-sm text-charcoal capitalize">{interaction.type}</span>
 									{#if getOtherContacts(interaction).length > 0}
-										<span class="text-gray-500 text-xs sm:text-sm">
+										<span class="text-soft-gray text-xs">
 											with {getOtherContacts(interaction).map(c => c.name).join(', ')}
 										</span>
 									{/if}
-									<span class="bg-blue-100 text-blue-700 text-xs font-medium px-2 py-0.5 rounded-full">
+									<span class="bg-lavender/30 text-lavender-dark text-[10px] font-medium px-1.5 py-0.5 rounded-full">
 										{formatUpcomingDate(interaction.scheduled_for)}
 									</span>
 								</div>
 								{#if interaction.location}
-									<p class="text-gray-600 text-xs sm:text-sm">📍 {interaction.location}</p>
+									<p class="text-soft-gray text-xs">📍 {interaction.location}</p>
 								{/if}
 								{#if interaction.notes}
-									<p class="text-gray-600 text-xs sm:text-sm mt-1">{interaction.notes}</p>
+									<p class="text-soft-gray text-xs mt-0.5">{interaction.notes}</p>
 								{/if}
 							</div>
 							<button
 								onclick={() => editInteraction(interaction)}
-								class="text-gray-400 hover:text-blue-600 text-sm p-1"
+								class="text-soft-gray hover:text-lavender-dark text-xs p-1 transition-gentle"
 								title="Edit"
 							>
 								✎
 							</button>
 							<button
 								onclick={() => deleteInteraction(interaction.id)}
-								class="text-gray-400 hover:text-red-600 text-sm p-1"
+								class="text-soft-gray hover:text-blush-dark text-xs p-1 transition-gentle"
 								title="Delete"
 							>
 								✕
@@ -604,57 +604,57 @@
 		{/if}
 
 		<!-- Interactions History -->
-		<div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm">
-			<div class="flex justify-between items-center mb-4">
-				<h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-					<span class="text-xl">📜</span> History
+		<div class="bg-white border border-sage-light/50 rounded-xl p-4 shadow-sm">
+			<div class="flex justify-between items-center mb-3">
+				<h2 class="text-base font-semibold text-charcoal flex items-center gap-2">
+					<span class="text-lg">📜</span> History
 				</h2>
 				<button
 					onclick={() => openInteractionForm(false)}
-					class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700 transition-colors"
+					class="bg-sage text-white px-2.5 py-1 rounded-lg text-xs hover:bg-sage-dark transition-gentle"
 				>
 					+ Log
 				</button>
 			</div>
 
 			{#if pastInteractions.length === 0}
-				<p class="text-gray-500 text-center py-8">No past interactions yet</p>
+				<p class="text-soft-gray text-center py-6 text-sm">No past interactions yet</p>
 			{:else}
-				<div class="space-y-3">
+				<div class="space-y-2">
 					{#each pastInteractions as interaction}
-						<div class="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
-							<span class="text-lg sm:text-xl opacity-70">{interactionIcons[interaction.type] || '📝'}</span>
+						<div class="flex items-start gap-3 p-3 bg-cream/50 rounded-lg">
+							<span class="text-base opacity-70">{interactionIcons[interaction.type] || '📝'}</span>
 							<div class="flex-1 min-w-0">
-								<div class="flex flex-wrap items-center gap-2">
-									<span class="font-medium text-gray-700 capitalize">{interaction.type}</span>
+								<div class="flex flex-wrap items-center gap-1.5">
+									<span class="font-medium text-sm text-soft-gray capitalize">{interaction.type}</span>
 									{#if getOtherContacts(interaction).length > 0}
-										<span class="text-gray-500 text-xs sm:text-sm">
+										<span class="text-soft-gray/70 text-xs">
 											with {getOtherContacts(interaction).map(c => c.name).join(', ')}
 										</span>
 									{/if}
 									{#if interaction.occurred_at || interaction.scheduled_for}
-										<span class="text-gray-400 text-xs sm:text-sm">
+										<span class="text-soft-gray/60 text-xs">
 											{formatDate(interaction.occurred_at || interaction.scheduled_for)}
 										</span>
 									{/if}
 								</div>
 								{#if interaction.location}
-									<p class="text-gray-500 text-xs sm:text-sm">📍 {interaction.location}</p>
+									<p class="text-soft-gray/70 text-xs">📍 {interaction.location}</p>
 								{/if}
 								{#if interaction.notes}
-									<p class="text-gray-500 text-xs sm:text-sm mt-1">{interaction.notes}</p>
+									<p class="text-soft-gray/70 text-xs mt-0.5">{interaction.notes}</p>
 								{/if}
 							</div>
 							<button
 								onclick={() => editInteraction(interaction)}
-								class="text-gray-400 hover:text-green-600 text-sm p-1"
+								class="text-soft-gray hover:text-sage text-xs p-1 transition-gentle"
 								title="Edit"
 							>
 								✎
 							</button>
 							<button
 								onclick={() => deleteInteraction(interaction.id)}
-								class="text-gray-400 hover:text-red-600 text-sm p-1"
+								class="text-soft-gray hover:text-blush-dark text-xs p-1 transition-gentle"
 								title="Delete"
 							>
 								✕
@@ -668,41 +668,41 @@
 
 	<!-- Add Interaction Modal -->
 	{#if showInteractionForm}
-		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
-				<h2 class="text-xl font-bold text-gray-900 mb-4">
+		<div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
+				<h2 class="text-lg font-bold text-charcoal mb-4">
 					{editingInteractionId ? 'Edit Interaction' : isScheduled ? 'Schedule Interaction' : 'Log Interaction'}
 				</h2>
 
-				<div class="space-y-4">
+				<div class="space-y-3">
 					<!-- Past/Scheduled Toggle -->
-					<div class="flex rounded-lg overflow-hidden border border-gray-300">
+					<div class="flex rounded-lg overflow-hidden border border-sage-light">
 						<button
 							type="button"
 							onclick={() => (isScheduled = false)}
-							class="flex-1 py-2 text-sm font-medium transition-colors {!isScheduled
-								? 'bg-green-600 text-white'
-								: 'bg-gray-50 text-gray-700 hover:bg-gray-100'}"
+							class="flex-1 py-2 text-xs font-medium transition-gentle {!isScheduled
+								? 'bg-sage text-white'
+								: 'bg-cream/50 text-soft-gray hover:bg-sage-light/30'}"
 						>
 							Past
 						</button>
 						<button
 							type="button"
 							onclick={() => (isScheduled = true)}
-							class="flex-1 py-2 text-sm font-medium transition-colors {isScheduled
-								? 'bg-blue-600 text-white'
-								: 'bg-gray-50 text-gray-700 hover:bg-gray-100'}"
+							class="flex-1 py-2 text-xs font-medium transition-gentle {isScheduled
+								? 'bg-lavender text-white'
+								: 'bg-cream/50 text-soft-gray hover:bg-lavender-light/30'}"
 						>
 							Scheduled
 						</button>
 					</div>
 
 					<div>
-						<label for="type" class="block text-sm font-medium text-gray-700 mb-1">Type</label>
+						<label for="type" class="block text-xs font-medium text-soft-gray mb-1">Type</label>
 						<select
 							id="type"
 							bind:value={interactionType}
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						>
 							<option value="text">💬 Text</option>
 							<option value="call">📞 Call</option>
@@ -712,30 +712,30 @@
 						</select>
 					</div>
 
-					<div class="flex flex-col sm:flex-row gap-3">
+					<div class="flex flex-col sm:flex-row gap-2.5">
 						<div class="flex-1">
-							<label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+							<label for="date" class="block text-xs font-medium text-soft-gray mb-1">Date</label>
 							<input
 								id="date"
 								type="date"
 								bind:value={interactionDate}
-								class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+								class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 							/>
 						</div>
-						<div class="w-full sm:w-32">
-							<label for="time" class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+						<div class="w-full sm:w-28">
+							<label for="time" class="block text-xs font-medium text-soft-gray mb-1">Time</label>
 							<input
 								id="time"
 								type="time"
 								bind:value={interactionTime}
 								placeholder="Optional"
-								class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+								class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 							/>
 						</div>
 					</div>
 
 					<div>
-						<label for="location" class="block text-sm font-medium text-gray-700 mb-1">
+						<label for="location" class="block text-xs font-medium text-soft-gray mb-1">
 							Location (optional)
 						</label>
 						<input
@@ -743,12 +743,12 @@
 							type="text"
 							bind:value={interactionLocation}
 							placeholder="e.g., Coffee at Blue Bottle"
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 
 					<div>
-						<label for="interaction-notes" class="block text-sm font-medium text-gray-700 mb-1">
+						<label for="interaction-notes" class="block text-xs font-medium text-soft-gray mb-1">
 							Notes (optional)
 						</label>
 						<textarea
@@ -756,24 +756,24 @@
 							bind:value={interactionNotes}
 							rows="3"
 							placeholder="What did you talk about?"
-							class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						></textarea>
 					</div>
 				</div>
 
-				<div class="flex gap-3 mt-6">
+				<div class="flex gap-2.5 mt-5">
 					<button
 						onclick={() => { showInteractionForm = false; editingInteractionId = null; }}
-						class="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+						class="flex-1 border border-sage-light text-soft-gray px-3 py-2 rounded-lg hover:bg-sage-light/30 transition-gentle text-sm"
 					>
 						Cancel
 					</button>
 					<button
 						onclick={saveInteraction}
 						disabled={savingInteraction}
-						class="flex-1 text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50 {isScheduled
-							? 'bg-blue-600 hover:bg-blue-700'
-							: 'bg-green-600 hover:bg-green-700'}"
+						class="flex-1 text-white px-3 py-2 rounded-lg transition-gentle disabled:opacity-50 text-sm {isScheduled
+							? 'bg-lavender hover:bg-lavender-dark'
+							: 'bg-sage hover:bg-sage-dark'}"
 					>
 						{savingInteraction ? 'Saving...' : editingInteractionId ? 'Update' : 'Save'}
 					</button>

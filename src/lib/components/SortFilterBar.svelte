@@ -32,14 +32,14 @@
 	}
 </script>
 
-<div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+<div class="flex flex-col sm:flex-row gap-2.5">
 	<div class="flex-1">
-		<label for="sort" class="block text-xs text-gray-500 mb-1">Sort by</label>
+		<label for="sort" class="block text-[10px] text-soft-gray mb-0.5">Sort by</label>
 		<select
 			id="sort"
 			value={sortBy}
 			onchange={handleSortChange}
-			class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-green-500 focus:border-transparent"
+			class="w-full border border-sage-light rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 		>
 			<option value="overdue">Days Overdue</option>
 			<option value="name">Name</option>
@@ -48,12 +48,12 @@
 		</select>
 	</div>
 	<div class="flex-1">
-		<label for="filter" class="block text-xs text-gray-500 mb-1">Filter</label>
+		<label for="filter" class="block text-[10px] text-soft-gray mb-0.5">Filter</label>
 		<select
 			id="filter"
 			value={filterCategory}
 			onchange={handleFilterChange}
-			class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-green-500 focus:border-transparent"
+			class="w-full border border-sage-light rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 		>
 			<option value="">All Categories</option>
 			{#each categories as cat}
@@ -63,12 +63,12 @@
 	</div>
 	{#if onGroupByChange}
 		<div class="flex-1">
-			<label for="groupby" class="block text-xs text-gray-500 mb-1">Group by</label>
+			<label for="groupby" class="block text-[10px] text-soft-gray mb-0.5">Group by</label>
 			<select
 				id="groupby"
 				value={groupBy}
 				onchange={handleGroupByChange}
-				class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-green-500 focus:border-transparent"
+				class="w-full border border-sage-light rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 			>
 				<option value="none">None</option>
 				<option value="category">Category</option>

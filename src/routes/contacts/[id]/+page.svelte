@@ -719,7 +719,7 @@
 							id="date"
 							type="date"
 							bind:value={interactionDate}
-							class="w-40 sm:w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+							class="w-full appearance-none border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 
@@ -729,7 +729,7 @@
 							id="time"
 							type="time"
 							bind:value={interactionTime}
-							class="w-32 sm:w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+							class="w-full appearance-none border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 

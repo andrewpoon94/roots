@@ -71,14 +71,14 @@
 
 <div class="w-full">
 	<div class="relative">
-		<input
-			type="text"
+		<textarea
+			rows="3"
 			bind:value={input}
 			onkeydown={handleKeydown}
 			placeholder={$isOnline ? placeholder : 'Offline - cannot submit'}
 			disabled={isLoading || isDisabled}
-			class="w-full px-5 py-4 pr-14 text-base border-2 border-sage/40 rounded-2xl bg-white shadow-sm focus:border-sage focus:shadow-md focus:outline-none disabled:bg-gray-50 disabled:cursor-not-allowed transition-gentle placeholder:text-soft-gray/60"
-		/>
+			class="w-full px-5 py-4 pr-14 text-base border-2 border-sage/40 rounded-2xl bg-white shadow-sm focus:border-sage focus:shadow-md focus:outline-none disabled:bg-gray-50 disabled:cursor-not-allowed transition-gentle placeholder:text-soft-gray/60 resize-none"
+		></textarea>
 		<button
 			onclick={handleSubmit}
 			disabled={isLoading || isDisabled || !input.trim()}

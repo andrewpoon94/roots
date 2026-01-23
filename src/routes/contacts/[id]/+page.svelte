@@ -669,11 +669,12 @@
 	<!-- Add Interaction Modal -->
 	{#if showInteractionForm}
 		<div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
+			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] flex flex-col">
 				<h2 class="text-lg font-bold text-charcoal mb-4">
 					{editingInteractionId ? 'Edit Interaction' : isScheduled ? 'Schedule Interaction' : 'Log Interaction'}
 				</h2>
 
+				<!-- Non-scrolling section with date/time pickers -->
 				<div class="space-y-3">
 					<!-- Past/Scheduled Toggle -->
 					<div class="flex rounded-lg overflow-hidden border border-sage-light">
@@ -733,7 +734,10 @@
 							/>
 						</div>
 					</div>
+				</div>
 
+				<!-- Scrollable section for remaining fields -->
+				<div class="space-y-3 mt-3 overflow-y-auto flex-1 min-h-0">
 					<div>
 						<label for="location" class="block text-xs font-medium text-soft-gray mb-1">
 							Location (optional)

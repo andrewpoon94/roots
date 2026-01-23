@@ -719,7 +719,7 @@
 								id="date"
 								type="date"
 								bind:value={interactionDate}
-								class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+								class="w-full min-w-0 max-w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 							/>
 						</div>
 						<div class="w-full sm:w-28">
@@ -729,7 +729,7 @@
 								type="time"
 								bind:value={interactionTime}
 								placeholder="Optional"
-								class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+								class="w-full min-w-0 max-w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 							/>
 						</div>
 					</div>

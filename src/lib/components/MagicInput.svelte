@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { AgenticResponse } from '$lib/types';
+	import { isOnline } from '$lib/stores/networkStatus';
 
 	let input = $state('');
 	let isLoading = $state(false);
@@ -14,6 +15,9 @@
 
 	let { onParsed, placeholder = 'What happened? (e.g., "Texted mom, she\'s doing well")', prefill = '', disabled = false }: Props = $props();
 
+	// Derived: component is disabled when offline or explicitly disabled
+	let isDisabled = $derived(disabled || !$isOnline);
+
 	$effect(() => {
 		if (prefill) {
 			input = prefill;
@@ -21,7 +25,7 @@
 	});
 
 	async function handleSubmit() {
-		if (!input.trim() || disabled) return;
+		if (!input.trim() || isDisabled) return;
 
 		isLoading = true;
 		error = null;
@@ -71,13 +75,13 @@
 			type="text"
 			bind:value={input}
 			onkeydown={handleKeydown}
-			{placeholder}
-			disabled={isLoading || disabled}
+			placeholder={$isOnline ? placeholder : 'Offline - cannot submit'}
+			disabled={isLoading || isDisabled}
 			class="w-full px-5 py-4 pr-14 text-base border-2 border-sage/40 rounded-2xl bg-white shadow-sm focus:border-sage focus:shadow-md focus:outline-none disabled:bg-gray-50 disabled:cursor-not-allowed transition-gentle placeholder:text-soft-gray/60"
 		/>
 		<button
 			onclick={handleSubmit}
-			disabled={isLoading || disabled || !input.trim()}
+			disabled={isLoading || isDisabled || !input.trim()}
 			class="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-sage hover:text-sage-dark disabled:text-gray-300 disabled:cursor-not-allowed transition-gentle"
 			aria-label="Submit"
 		>

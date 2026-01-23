@@ -1,7 +1,10 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/stores';
+	import OfflineIndicator from '$lib/components/OfflineIndicator.svelte';
 </script>
+
+<OfflineIndicator />
 
 <div class="min-h-screen bg-cream">
 	<!-- Desktop Navigation (hidden on mobile) -->

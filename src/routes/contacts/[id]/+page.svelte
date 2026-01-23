@@ -668,14 +668,14 @@
 
 	<!-- Add Interaction Modal -->
 	{#if showInteractionForm}
-		<div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] flex flex-col">
+		<div class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 flex flex-col overflow-visible">
 				<h2 class="text-lg font-bold text-charcoal mb-4">
 					{editingInteractionId ? 'Edit Interaction' : isScheduled ? 'Schedule Interaction' : 'Log Interaction'}
 				</h2>
 
-				<!-- Non-scrolling section with date/time pickers -->
-				<div class="space-y-3">
+				<!-- Form fields -->
+				<div class="space-y-3 min-w-0">
 					<!-- Past/Scheduled Toggle -->
 					<div class="flex rounded-lg overflow-hidden border border-sage-light">
 						<button
@@ -713,29 +713,26 @@
 						</select>
 					</div>
 
-					<div>
+					<div class="min-w-0">
 						<label for="date" class="block text-xs font-medium text-soft-gray mb-1">Date</label>
 						<input
 							id="date"
 							type="date"
 							bind:value={interactionDate}
-							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+							class="w-full min-w-0 max-w-full box-border border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 
-					<div>
+					<div class="min-w-0">
 						<label for="time" class="block text-xs font-medium text-soft-gray mb-1">Time (optional)</label>
 						<input
 							id="time"
 							type="time"
 							bind:value={interactionTime}
-							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+							class="w-full min-w-0 max-w-full box-border border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
-				</div>
 
-				<!-- Scrollable section for remaining fields -->
-				<div class="space-y-3 mt-3 overflow-y-auto flex-1 min-h-0">
 					<div>
 						<label for="location" class="block text-xs font-medium text-soft-gray mb-1">
 							Location (optional)

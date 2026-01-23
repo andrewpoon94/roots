@@ -669,7 +669,7 @@
 	<!-- Add Interaction Modal -->
 	{#if showInteractionForm}
 		<div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto overflow-x-hidden">
+			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
 				<h2 class="text-lg font-bold text-charcoal mb-4">
 					{editingInteractionId ? 'Edit Interaction' : isScheduled ? 'Schedule Interaction' : 'Log Interaction'}
 				</h2>

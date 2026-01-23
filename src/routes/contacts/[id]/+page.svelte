@@ -713,26 +713,24 @@
 						</select>
 					</div>
 
-					<div class="flex flex-col sm:flex-row gap-2.5">
-						<div class="flex-1">
-							<label for="date" class="block text-xs font-medium text-soft-gray mb-1">Date</label>
-							<input
-								id="date"
-								type="date"
-								bind:value={interactionDate}
-								class="w-full min-w-0 max-w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
-							/>
-						</div>
-						<div class="w-full sm:w-28">
-							<label for="time" class="block text-xs font-medium text-soft-gray mb-1">Time</label>
-							<input
-								id="time"
-								type="time"
-								bind:value={interactionTime}
-								placeholder="Optional"
-								class="w-full min-w-0 max-w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
-							/>
-						</div>
+					<div>
+						<label for="date" class="block text-xs font-medium text-soft-gray mb-1">Date</label>
+						<input
+							id="date"
+							type="date"
+							bind:value={interactionDate}
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+						/>
+					</div>
+
+					<div>
+						<label for="time" class="block text-xs font-medium text-soft-gray mb-1">Time (optional)</label>
+						<input
+							id="time"
+							type="time"
+							bind:value={interactionTime}
+							class="w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+						/>
 					</div>
 				</div>
 

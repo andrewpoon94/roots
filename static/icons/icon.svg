@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="80" fill="#FDF8F3"/>
+
+  <!-- Stem - curved path from bottom center upward -->
+  <path
+    d="M256 340 Q256 280 256 240"
+    stroke="#7BA374"
+    stroke-width="24"
+    stroke-linecap="round"
+    fill="none"/>
+
+  <!-- Left leaf -->
+  <path
+    d="M256 240 Q200 200 180 140 Q220 160 256 200"
+    fill="#A8C5A1"/>
+
+  <!-- Right leaf -->
+  <path
+    d="M256 240 Q312 200 332 140 Q292 160 256 200"
+    fill="#A8C5A1"/>
+</svg>

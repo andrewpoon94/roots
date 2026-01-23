@@ -417,7 +417,7 @@
 		<div class="text-soft-gray text-center py-8 text-sm">Contact not found</div>
 	{:else if editing}
 		<!-- Edit Form -->
-		<div class="bg-white border border-sage-light/50 rounded-xl p-4 shadow-sm mb-5">
+		<div class="bg-white border border-sage-light/50 rounded-xl p-4 shadow-sm mb-5 overflow-hidden">
 			<h2 class="text-lg font-bold text-charcoal mb-4">Edit Contact</h2>
 
 			<div class="space-y-3">
@@ -451,7 +451,7 @@
 						<select
 							id="birthday-month"
 							bind:value={formBirthdayMonth}
-							class="flex-1 border border-sage-light rounded-lg px-2.5 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+							class="flex-1 min-w-0 border border-sage-light rounded-lg px-2.5 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						>
 							<option value="">Month</option>
 							<option value="01">January</option>
@@ -669,7 +669,7 @@
 	<!-- Add Interaction Modal -->
 	{#if showInteractionForm}
 		<div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
+			<div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto overflow-x-hidden">
 				<h2 class="text-lg font-bold text-charcoal mb-4">
 					{editingInteractionId ? 'Edit Interaction' : isScheduled ? 'Schedule Interaction' : 'Log Interaction'}
 				</h2>

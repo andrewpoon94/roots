@@ -713,23 +713,23 @@
 						</select>
 					</div>
 
-					<div class="overflow-hidden">
+					<div>
 						<label for="date" class="block text-xs font-medium text-soft-gray mb-1">Date</label>
 						<input
 							id="date"
 							type="date"
 							bind:value={interactionDate}
-							class="block w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+							class="w-40 sm:w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 
-					<div class="overflow-hidden">
+					<div>
 						<label for="time" class="block text-xs font-medium text-soft-gray mb-1">Time (optional)</label>
 						<input
 							id="time"
 							type="time"
 							bind:value={interactionTime}
-							class="block w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+							class="w-32 sm:w-full border border-sage-light rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 						/>
 					</div>
 

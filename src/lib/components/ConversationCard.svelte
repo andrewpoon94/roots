@@ -120,7 +120,7 @@
 				onkeydown={handleKeyDown}
 				placeholder={needsClarification ? "Type your answer..." : "Or refine: 'make it 7pm instead'..."}
 				disabled={isLoading}
-				class="w-full px-2.5 py-2 pr-8 border border-sage-light rounded-lg focus:border-sage focus:outline-none text-xs disabled:bg-gray-50 transition-gentle placeholder:text-soft-gray/50"
+				class="w-full px-2.5 py-2 pr-8 border border-sage-light rounded-lg focus:ring-2 focus:ring-sage/30 focus:border-sage text-xs disabled:bg-gray-50 transition-gentle placeholder:text-soft-gray/50"
 			/>
 			{#if followUpInput.trim()}
 				<button

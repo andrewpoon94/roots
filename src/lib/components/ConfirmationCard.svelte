@@ -169,21 +169,21 @@
 				</button>
 			{:else}
 				<div>
-					<label for="new-contact-name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+					<label for="new-contact-name" class="block text-xs font-medium text-soft-gray mb-1">Name</label>
 					<input
 						id="new-contact-name"
 						type="text"
 						bind:value={newContactName}
 						placeholder="Contact name"
-						class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:border-green-500 focus:outline-none"
+						class="w-full px-3 py-2 border border-sage-light rounded-lg text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 					/>
 				</div>
 				<div>
-					<label for="new-contact-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+					<label for="new-contact-category" class="block text-xs font-medium text-soft-gray mb-1">Category</label>
 					<select
 						id="new-contact-category"
 						bind:value={selectedCategoryId}
-						class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:border-green-500 focus:outline-none"
+						class="w-full px-3 py-2 border border-sage-light rounded-lg text-sm focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 					>
 						{#each categories as category}
 							<option value={category.id}>{category.name}</option>

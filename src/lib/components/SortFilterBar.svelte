@@ -39,7 +39,7 @@
 			id="sort"
 			value={sortBy}
 			onchange={handleSortChange}
-			class="w-full border border-sage-light rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+			class="w-full border border-sage-light rounded-lg px-2.5 py-2 text-sm bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 		>
 			<option value="overdue">Days Overdue</option>
 			<option value="name">Name</option>
@@ -53,7 +53,7 @@
 			id="filter"
 			value={filterCategory}
 			onchange={handleFilterChange}
-			class="w-full border border-sage-light rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+			class="w-full border border-sage-light rounded-lg px-2.5 py-2 text-sm bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 		>
 			<option value="">All Categories</option>
 			{#each categories as cat}
@@ -68,7 +68,7 @@
 				id="groupby"
 				value={groupBy}
 				onchange={handleGroupByChange}
-				class="w-full border border-sage-light rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
+				class="w-full border border-sage-light rounded-lg px-2.5 py-2 text-sm bg-white focus:ring-2 focus:ring-sage/30 focus:border-sage transition-gentle"
 			>
 				<option value="none">None</option>
 				<option value="category">Category</option>

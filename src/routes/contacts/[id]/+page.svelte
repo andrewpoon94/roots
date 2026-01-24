@@ -521,7 +521,7 @@
 				<div class="flex items-center gap-3">
 					<PlantIcon {health} size="lg" />
 					<div>
-						<h1 class="text-lg font-bold text-charcoal">{contact.name}</h1>
+						<h1 class="text-xl font-bold text-charcoal">{contact.name}</h1>
 						<div class="flex flex-wrap items-center gap-1.5 text-soft-gray text-xs">
 							{#if contact.category}
 								<span class="bg-sage-light/50 text-sage-dark px-1.5 py-0.5 rounded">{contact.category.name}</span>
